@@ -1,15 +1,26 @@
 import Inquiry from '../models/Inquiry.js';
 import AppError from '../utils/AppError.js';
+import { sendInquiryNotification } from './email.service.js';
 
 /**
  * Create a new inquiry.
+ *
+ * The inquiry is always saved to the database. If sending the
+ * admin email notification fails, the error is logged but the
+ * inquiry creation still succeeds.
  */
 export const createInquiry = async (data) => {
-  return Inquiry.create({
+  const inquiry = await Inquiry.create({
     ...data,
     status: 'new',
     notes: '',
   });
+
+  // Fire-and-forget email notification — must not block the response
+  // Errors are handled internally by sendInquiryNotification
+  sendInquiryNotification(inquiry);
+
+  return inquiry;
 };
 
 /**
