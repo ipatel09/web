@@ -1,5 +1,10 @@
-import { createContext, useState, useEffect } from 'react';
-import { authService } from '../services/auth.service';
+import { createContext, useState, useEffect, useCallback } from 'react';
+import {
+  login as loginService,
+  logout as logoutService,
+  getStoredAdmin,
+  storeAuth,
+} from '../services/auth.service';
 
 export const AuthContext = createContext(null);
 
@@ -7,30 +12,31 @@ export function AuthProvider({ children }) {
   const [admin, setAdmin] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Restore auth state from localStorage on mount
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      // TODO: validate token / fetch admin profile
-      setLoading(false);
-    } else {
-      setLoading(false);
+    const storedAdmin = getStoredAdmin();
+    if (storedAdmin) {
+      setAdmin(storedAdmin);
     }
+    setLoading(false);
   }, []);
 
-  const login = async (email, password) => {
-    const data = await authService.login(email, password);
-    localStorage.setItem('token', data.token);
-    setAdmin(data.admin);
-    return data;
-  };
+  const login = useCallback(async (username, password) => {
+    const { admin: adminData, token } = await loginService(username, password);
+    storeAuth(adminData, token);
+    setAdmin(adminData);
+    return { admin: adminData, token };
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem('token');
+  const logout = useCallback(() => {
+    logoutService();
     setAdmin(null);
-  };
+  }, []);
+
+  const isAuthenticated = !!admin;
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout }}>
+    <AuthContext.Provider value={{ admin, loading, login, logout, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );
