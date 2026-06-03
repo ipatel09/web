@@ -1,39 +1,34 @@
-export const createInquiry = async (req, res, next) => {
-  try {
-    res.status(201).json({ success: true, data: null, message: 'Inquiry submitted' });
-  } catch (error) {
-    next(error);
-  }
-};
+import * as inquiryService from '../services/inquiries.service.js';
+import { catchAsync } from '../utils/catchAsync.js';
 
-export const getInquiries = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: [], message: 'Inquiries fetched' });
-  } catch (error) {
-    next(error);
-  }
-};
+// ─── Public ─────────────────────────────────────────────────
 
-export const getInquiryById = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: null, message: 'Inquiry fetched' });
-  } catch (error) {
-    next(error);
-  }
-};
+export const createInquiry = catchAsync(async (req, res) => {
+  await inquiryService.createInquiry(req.body);
+  res.status(201).json({
+    success: true,
+    message: 'Inquiry submitted successfully',
+  });
+});
 
-export const updateInquiryStatus = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: null, message: 'Status updated' });
-  } catch (error) {
-    next(error);
-  }
-};
+// ─── Admin ───────────────────────────────────────────────────
 
-export const updateInquiryNotes = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: null, message: 'Notes updated' });
-  } catch (error) {
-    next(error);
-  }
-};
+export const getInquiries = catchAsync(async (req, res) => {
+  const inquiries = await inquiryService.getInquiries();
+  res.json({ success: true, data: inquiries });
+});
+
+export const getInquiryById = catchAsync(async (req, res) => {
+  const inquiry = await inquiryService.getInquiryById(req.params.id);
+  res.json({ success: true, data: inquiry });
+});
+
+export const updateInquiryStatus = catchAsync(async (req, res) => {
+  const inquiry = await inquiryService.updateInquiryStatus(req.params.id, req.body.status);
+  res.json({ success: true, data: inquiry, message: 'Status updated successfully' });
+});
+
+export const updateInquiryNotes = catchAsync(async (req, res) => {
+  const inquiry = await inquiryService.updateInquiryNotes(req.params.id, req.body.notes);
+  res.json({ success: true, data: inquiry, message: 'Notes updated successfully' });
+});

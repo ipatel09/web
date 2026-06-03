@@ -6,6 +6,12 @@ import rateLimiter from './middleware/rateLimiter.middleware.js';
 import errorHandler from './middleware/error.middleware.js';
 import { getDbStatus } from './utils/dbStatus.js';
 import { auth } from './middleware/auth.middleware.js';
+import { validate } from './middleware/validate.middleware.js';
+import {
+  createInquirySchema,
+  updateStatusSchema,
+  updateNotesSchema,
+} from './validators/inquiry.validator.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/products.routes.js';
 import inquiryRoutes from './routes/inquiries.routes.js';
@@ -54,8 +60,8 @@ app.delete('/api/v1/admin/products/:id', auth, deleteProduct);
 // Admin routes — inquiries
 app.get('/api/v1/admin/inquiries', auth, getInquiries);
 app.get('/api/v1/admin/inquiries/:id', auth, getInquiryById);
-app.patch('/api/v1/admin/inquiries/:id/status', auth, updateInquiryStatus);
-app.patch('/api/v1/admin/inquiries/:id/notes', auth, updateInquiryNotes);
+app.patch('/api/v1/admin/inquiries/:id/status', auth, validate(updateStatusSchema), updateInquiryStatus);
+app.patch('/api/v1/admin/inquiries/:id/notes', auth, validate(updateNotesSchema), updateInquiryNotes);
 
 // Admin routes — settings
 app.get('/api/v1/admin/settings', auth, getSettings);
