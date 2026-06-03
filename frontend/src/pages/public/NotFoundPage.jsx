@@ -1,7 +1,19 @@
+import { Link } from 'react-router-dom';
+
 export default function NotFoundPage() {
   return (
-    <div>
-      <h1>NotFoundPage</h1>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
+      <h1 className="text-6xl font-bold text-gray-900">404</h1>
+      <p className="mt-4 text-xl text-gray-600">Page not found</p>
+      <p className="mt-2 text-gray-500">
+        The page you are looking for doesn't exist or has been moved.
+      </p>
+      <Link
+        to="/"
+        className="mt-6 inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+      >
+        Back to Home
+      </Link>
     </div>
   );
 }

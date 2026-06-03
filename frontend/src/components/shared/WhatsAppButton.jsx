@@ -1,5 +1,8 @@
+import { useSiteSettings } from '../../hooks/useSiteSettings';
+
 export default function WhatsAppButton() {
-  const phoneNumber = ''; // Will come from SiteSettingsContext
+  const { settings } = useSiteSettings();
+  const phoneNumber = settings?.whatsapp;
   if (!phoneNumber) return null;
   return (
     <a
