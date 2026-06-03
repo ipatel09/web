@@ -12,18 +12,18 @@ const WHY_CHOOSE = [
   },
   {
     icon: '🌍',
-    title: 'Global Reach',
-    description: 'Exporting to 30+ countries across Europe, Asia, Africa and the Americas with reliable logistics partnerships.',
+    title: 'Export Expertise',
+    description: 'Years of experience navigating global trade regulations, documentation, and logistics ensure smooth deliveries worldwide.',
   },
   {
     icon: '🤝',
-    title: 'Reliable Supply Chain',
-    description: 'Strong grower relationships ensure consistent year-round supply regardless of season or market conditions.',
+    title: 'Reliable Supply',
+    description: 'Consistent year-round supply backed by strong grower partnerships and robust inventory management.',
   },
   {
-    icon: '⭐',
-    title: 'Customer Focus',
-    description: 'Dedicated account managers provide personalized support from inquiry through delivery and beyond.',
+    icon: '🏅',
+    title: 'Global Standards',
+    description: 'Certified processes adhering to HACCP, ISO, and international food safety regulations across all operations.',
   },
 ];
 
