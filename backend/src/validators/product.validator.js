@@ -1,5 +1,5 @@
 export const createProductSchema = {
-  required: ['name', 'category'],
+  required: ['name', 'slug', 'category'],
 };
 
 export const updateProductSchema = {
