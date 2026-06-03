@@ -1,9 +1,18 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
 import products from '../../data/products';
+
+// Map URL-friendly slugs to actual category names
+const SLUG_TO_CATEGORY = {
+  'dehydrated-onion': 'Dehydrated Onion',
+  'dehydrated-garlic': 'Dehydrated Garlic',
+  'spices': 'Spices',
+  'seeds': 'Seeds',
+  'herbs': 'Herbs',
+};
 
 const CATEGORY_FILTERS = [
   { label: 'All Products', value: '' },
@@ -40,11 +49,34 @@ const WHY_PRODUCTS = [
 // ─── ProductsPage ─────────────────────────────────────────────
 
 export default function ProductsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeFilter, setActiveFilter] = useState('');
+
+  // Read initial category from URL query params
+  useEffect(() => {
+    const categorySlug = searchParams.get('category');
+    if (categorySlug && SLUG_TO_CATEGORY[categorySlug]) {
+      setActiveFilter(SLUG_TO_CATEGORY[categorySlug]);
+    }
+  }, []); // Run only on mount
 
   const filteredProducts = activeFilter
     ? products.filter((p) => p.category === activeFilter)
     : products;
+
+  const handleFilterChange = (value) => {
+    setActiveFilter(value);
+    // Sync URL with filter state
+    if (value) {
+      // Find the slug for this category
+      const slug = Object.keys(SLUG_TO_CATEGORY).find((key) => SLUG_TO_CATEGORY[key] === value);
+      if (slug) {
+        setSearchParams({ category: slug }, { replace: true });
+      }
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
 
   return (
     <div>
@@ -82,7 +114,7 @@ export default function ProductsPage() {
             {CATEGORY_FILTERS.map((cat) => (
               <button
                 key={cat.value}
-                onClick={() => setActiveFilter(cat.value)}
+                onClick={() => handleFilterChange(cat.value)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeFilter === cat.value
                     ? 'bg-green-700 text-white shadow-sm'

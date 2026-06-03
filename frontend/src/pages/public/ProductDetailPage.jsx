@@ -3,6 +3,7 @@ import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import ProductCard from '../../components/shared/ProductCard';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { getProductBySlug, getProductsByCategory } from '../../data/products';
 
 const CATEGORY_EMOJIS = {
@@ -19,8 +20,11 @@ export default function ProductDetailPage() {
   const { slug } = useParams();
   const product = getProductBySlug(slug);
 
+  const { settings } = useSiteSettings();
+  const whatsappNumber = settings?.whatsapp || '+919999999999';
+
   if (!product) {
-    return <Navigate to="/product-not-found" replace />;
+    return <Navigate to="/" replace />;
   }
 
   const relatedProducts = getProductsByCategory(product.category)
@@ -29,7 +33,6 @@ export default function ProductDetailPage() {
 
   const emoji = CATEGORY_EMOJIS[product.category] || '📦';
   const specEntries = Object.entries(product.specifications);
-  const whatsappNumber = '+919999999999';
 
   return (
     <div>
@@ -116,7 +119,7 @@ export default function ProductDetailPage() {
       </section>
 
       {/* 3. Product Description */}
-      <section className="py-14 sm:py-18 bg-gray-50">
+      <section className="py-14 sm:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Description</h2>
@@ -129,7 +132,7 @@ export default function ProductDetailPage() {
 
       {/* 4. Specifications Section */}
       {specEntries.length > 0 && (
-        <section className="py-14 sm:py-18 bg-white">
+        <section className="py-14 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Specifications</h2>
             <div className="max-w-2xl">
@@ -155,7 +158,7 @@ export default function ProductDetailPage() {
       )}
 
       {/* 5. Packaging Section */}
-      <section className="py-14 sm:py-18 bg-gray-50">
+      <section className="py-14 sm:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Packaging</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-3xl">
@@ -183,7 +186,7 @@ export default function ProductDetailPage() {
 
       {/* 6. Applications Section */}
       {product.applications?.length > 0 && (
-        <section className="py-14 sm:py-18 bg-white">
+        <section className="py-14 sm:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Applications</h2>
             <div className="flex flex-wrap gap-3">
@@ -202,7 +205,7 @@ export default function ProductDetailPage() {
 
       {/* 7. Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="py-14 sm:py-18 bg-gray-50">
+        <section className="py-14 sm:py-20 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Related Products</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

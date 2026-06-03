@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import HeroSection from '../../components/shared/HeroSection';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { getFeaturedProducts } from '../../data/products';
 
 // ─── Mock Data ───────────────────────────────────────────────
@@ -47,6 +48,8 @@ const TRUST_STATS = [
 // ─── HomePage ─────────────────────────────────────────────────
 
 export default function HomePage() {
+  const { settings } = useSiteSettings();
+  const whatsapp = settings?.whatsapp || '+919999999999';
   return (
     <div>
       {/* 1. Hero Section */}
@@ -216,7 +219,7 @@ export default function HomePage() {
               Send Inquiry
             </Link>
             <a
-              href="https://wa.me/31105550199"
+              href={`https://wa.me/${whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-green-500 hover:bg-green-400 text-white font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
