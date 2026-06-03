@@ -1,7 +1,559 @@
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import Card from '../../components/ui/Card';
+import Input from '../../components/ui/Input';
+import Textarea from '../../components/ui/Textarea';
+import Select from '../../components/ui/Select';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
+import products from '../../data/products';
+
+// ─── Mock Contact Info (Fallback) ────────────────────────────
+
+const MOCK_CONTACT_INFO = {
+  address: '123 Trade Street, Business District, Rotterdam, Netherlands',
+  phone: '+31 10 555 0199',
+  email: 'info@exportercompany.com',
+  whatsapp: '+31105550199',
+};
+
+// ─── Why Contact Us ──────────────────────────────────────────
+
+const WHY_CONTACT = [
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    ),
+    title: 'Fast Response',
+    description: 'We respond to all inquiries within 24 hours with detailed product information and competitive pricing tailored to your requirements.',
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+      </svg>
+    ),
+    title: 'Export Expertise',
+    description: 'Deep knowledge of global trade regulations, documentation, and logistics ensures smooth delivery to your destination port.',
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    ),
+    title: 'Quality Products',
+    description: 'All products are rigorously tested and certified to meet international food safety and quality standards before shipment.',
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+    ),
+    title: 'Reliable Support',
+    description: 'Dedicated account managers provide end-to-end support, from initial enquiry through to after-delivery service.',
+  },
+];
+
+// ─── ContactPage ─────────────────────────────────────────────
+
 export default function ContactPage() {
+  const { settings } = useSiteSettings();
+  const [searchParams] = useSearchParams();
+
+  // Contact info from settings or fallback
+  const contact = {
+    address: settings?.address || MOCK_CONTACT_INFO.address,
+    phone: settings?.phone || MOCK_CONTACT_INFO.phone,
+    email: settings?.email || MOCK_CONTACT_INFO.email,
+    whatsapp: settings?.whatsapp || MOCK_CONTACT_INFO.whatsapp,
+  };
+
+  // Form state
+  const [formData, setFormData] = useState({
+    contactName: '',
+    companyName: '',
+    country: '',
+    email: '',
+    phone: '',
+    product: '',
+    quantity: '',
+    message: '',
+  });
+
+  // Form errors
+  const [errors, setErrors] = useState({});
+
+  // Pre-fill product from URL query param
+  useEffect(() => {
+    const productSlug = searchParams.get('product');
+    if (productSlug) {
+      const matched = products.find((p) => p.slug === productSlug);
+      if (matched) {
+        setFormData((prev) => ({ ...prev, product: matched.name }));
+      }
+    }
+  }, [searchParams]);
+
+  // Handle input changes
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    // Clear error on change
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
+  };
+
+  // Validate form
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.contactName.trim()) newErrors.contactName = 'Required';
+    if (!formData.companyName.trim()) newErrors.companyName = 'Required';
+    if (!formData.country.trim()) newErrors.country = 'Required';
+    if (!formData.email.trim()) {
+      newErrors.email = 'Required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Invalid email';
+    }
+    if (!formData.phone.trim()) newErrors.phone = 'Required';
+    if (!formData.product) newErrors.product = 'Required';
+    if (!formData.quantity.trim()) newErrors.quantity = 'Required';
+    if (!formData.message.trim()) newErrors.message = 'Required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // Handle submit
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (validate()) {
+      // No backend integration per requirements
+      alert('Thank you for your inquiry! We will get back to you within 24 hours.');
+    }
+  };
+
   return (
     <div>
-      <h1>ContactPage</h1>
+      {/* ================================================================ */}
+      {/* 1. Hero Banner                                                    */}
+      {/* ================================================================ */}
+      <section className="relative bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500 rounded-full blur-[128px] opacity-20 translate-x-1/3 -translate-y-1/3" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500 rounded-full blur-[128px] opacity-10 -translate-x-1/4 translate-y-1/4" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Contact' },
+            ]}
+            variant="light"
+          />
+          <div className="mt-4 max-w-3xl">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+              Contact Us
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl text-emerald-50/70 max-w-2xl leading-relaxed">
+              Get in touch with our export team for product inquiries, pricing, and bulk order requirements. 
+              We are here to help you source the finest agricultural products.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================ */}
+      {/* 2. Contact Information Section                                    */}
+      {/* ================================================================ */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Get in Touch</h2>
+            <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+              Reach out to us through any of the channels below. Our team is ready to assist you.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Address */}
+            <Card className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Address</h3>
+              <p className="mt-2 text-gray-600 text-sm leading-relaxed">{contact.address}</p>
+            </Card>
+
+            {/* Phone */}
+            <Card className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Phone</h3>
+              <p className="mt-2 text-gray-600 text-sm leading-relaxed">
+                <a href={`tel:${contact.phone}`} className="hover:text-green-700 transition-colors">{contact.phone}</a>
+              </p>
+            </Card>
+
+            {/* Email */}
+            <Card className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Email</h3>
+              <p className="mt-2 text-gray-600 text-sm leading-relaxed">
+                <a href={`mailto:${contact.email}`} className="hover:text-green-700 transition-colors">{contact.email}</a>
+              </p>
+            </Card>
+
+            {/* WhatsApp */}
+            <Card className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <svg className="w-6 h-6 text-green-700" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">WhatsApp</h3>
+              <p className="mt-2 text-gray-600 text-sm leading-relaxed">
+                <a
+                  href={`https://wa.me/${contact.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-green-700 transition-colors"
+                >
+                  Chat with us
+                </a>
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================ */}
+      {/* 3. Request Quote Form + 4. Map Placeholder                       */}
+      {/* ================================================================ */}
+      <section className="py-16 sm:py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="lg:flex lg:gap-12">
+            {/* Form Side */}
+            <div className="lg:w-3/5">
+              <div className="text-center lg:text-left mb-10">
+                <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Request a Quote</h2>
+                <p className="mt-4 text-lg text-gray-600 max-w-2xl">
+                  Fill out the form below and our export team will get back to you with a detailed quote within 24 hours.
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {/* Contact Name */}
+                  <div>
+                    <label htmlFor="contactName" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Contact Name <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="contactName"
+                      name="contactName"
+                      type="text"
+                      value={formData.contactName}
+                      onChange={handleChange}
+                      placeholder="Your full name"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.contactName ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.contactName && (
+                      <p className="mt-1 text-xs text-red-500">{errors.contactName}</p>
+                    )}
+                  </div>
+
+                  {/* Company Name */}
+                  <div>
+                    <label htmlFor="companyName" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Company Name <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="companyName"
+                      name="companyName"
+                      type="text"
+                      value={formData.companyName}
+                      onChange={handleChange}
+                      placeholder="Your company name"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.companyName ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.companyName && (
+                      <p className="mt-1 text-xs text-red-500">{errors.companyName}</p>
+                    )}
+                  </div>
+
+                  {/* Country */}
+                  <div>
+                    <label htmlFor="country" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Country <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="country"
+                      name="country"
+                      type="text"
+                      value={formData.country}
+                      onChange={handleChange}
+                      placeholder="Your country"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.country ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.country && (
+                      <p className="mt-1 text-xs text-red-500">{errors.country}</p>
+                    )}
+                  </div>
+
+                  {/* Email */}
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Email <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="your@email.com"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.email ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.email && (
+                      <p className="mt-1 text-xs text-red-500">{errors.email}</p>
+                    )}
+                  </div>
+
+                  {/* Phone */}
+                  <div>
+                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Phone <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="+1 555 123 4567"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.phone ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.phone && (
+                      <p className="mt-1 text-xs text-red-500">{errors.phone}</p>
+                    )}
+                  </div>
+
+                  {/* Quantity */}
+                  <div>
+                    <label htmlFor="quantity" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Quantity <span className="text-red-500">*</span>
+                    </label>
+                    <Input
+                      id="quantity"
+                      name="quantity"
+                      type="text"
+                      value={formData.quantity}
+                      onChange={handleChange}
+                      placeholder="e.g. 10 MT, 500 kg"
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.quantity ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.quantity && (
+                      <p className="mt-1 text-xs text-red-500">{errors.quantity}</p>
+                    )}
+                  </div>
+
+                  {/* Product - Full width on tablet+ */}
+                  <div className="sm:col-span-2">
+                    <label htmlFor="product" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Product of Interest <span className="text-red-500">*</span>
+                    </label>
+                    <Select
+                      id="product"
+                      name="product"
+                      value={formData.product}
+                      onChange={handleChange}
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                        errors.product ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    >
+                      <option value="">Select a product</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.name}>
+                          {p.name} — {p.category}
+                        </option>
+                      ))}
+                    </Select>
+                    {errors.product && (
+                      <p className="mt-1 text-xs text-red-500">{errors.product}</p>
+                    )}
+                  </div>
+
+                  {/* Message - Full width */}
+                  <div className="sm:col-span-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      Message <span className="text-red-500">*</span>
+                    </label>
+                    <Textarea
+                      id="message"
+                      name="message"
+                      rows={5}
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Tell us about your requirements — product specifications, destination port, packaging preferences, etc."
+                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 resize-y ${
+                        errors.message ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                      }`}
+                    />
+                    {errors.message && (
+                      <p className="mt-1 text-xs text-red-500">{errors.message}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Submit */}
+                <div className="pt-4">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-green-700 hover:bg-green-600 text-white font-semibold px-8 py-3 rounded-lg transition-colors shadow-sm text-base"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Submit Inquiry
+                  </button>
+                  <p className="mt-3 text-xs text-gray-400">
+                    Fields marked with <span className="text-red-500">*</span> are required.
+                  </p>
+                </div>
+              </form>
+            </div>
+
+            {/* Map Side */}
+            <div className="lg:w-2/5 mt-10 lg:mt-0">
+              <div className="sticky top-24">
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Our Location</h3>
+                <Card className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                  {/* Map Placeholder */}
+                  <div className="bg-gradient-to-br from-gray-50 to-gray-100 h-64 flex items-center justify-center">
+                    <div className="text-center p-6">
+                      <div className="w-16 h-16 mx-auto rounded-xl bg-green-100 flex items-center justify-center mb-3">
+                        <svg className="w-8 h-8 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                      </div>
+                      <p className="text-gray-500 text-sm font-medium">Map Integration</p>
+                      <p className="text-gray-400 text-xs mt-1">Interactive map coming soon</p>
+                    </div>
+                  </div>
+                  <div className="p-5 border-t border-gray-100">
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {contact.address}
+                    </p>
+                    <div className="mt-3 flex items-center gap-2 text-sm text-green-600">
+                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                      Open during business hours
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================ */}
+      {/* 5. Why Contact Us                                                 */}
+      {/* ================================================================ */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Why Contact Us</h2>
+            <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+              Here is what you can expect when you reach out to our export team
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WHY_CONTACT.map((item) => (
+              <Card key={item.title} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-green-700 mb-4">
+                  {item.icon}
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
+                <p className="mt-2 text-gray-600 text-sm leading-relaxed">{item.description}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================================================================ */}
+      {/* 6. Inquiry CTA                                                    */}
+      {/* ================================================================ */}
+      <section className="relative bg-gradient-to-r from-green-900 via-emerald-800 to-teal-900 py-16 sm:py-20 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-10 left-10 w-64 h-64 bg-amber-400 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-10 w-64 h-64 bg-emerald-300 rounded-full blur-3xl" />
+        </div>
+
+        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">
+            Need Bulk Product Supply?
+          </h2>
+          <p className="mt-4 text-lg text-emerald-50/80 leading-relaxed max-w-2xl mx-auto">
+            Whether you need regular bulk shipments or a one-time order, our team is ready to provide 
+            competitive pricing and reliable supply. Reach out to us today.
+          </p>
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <a
+              href={`https://wa.me/${contact.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-green-500 hover:bg-green-400 text-white font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
+              </svg>
+              WhatsApp Us
+            </a>
+            <a
+              href={`mailto:${contact.email}`}
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border-2 border-white/20 hover:border-white/40 text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Email Inquiry
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
