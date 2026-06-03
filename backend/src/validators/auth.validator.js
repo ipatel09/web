@@ -1,3 +1,3 @@
 export const loginSchema = {
-  required: ['email', 'password'],
+  required: ['username', 'password'],
 };

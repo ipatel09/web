@@ -1,20 +1,35 @@
 import jwt from 'jsonwebtoken';
+import Admin from '../models/Admin.js';
 import { jwtConfig } from '../config/jwt.js';
 import AppError from '../utils/AppError.js';
+import { catchAsync } from '../utils/catchAsync.js';
 
-export const auth = (req, res, next) => {
+/**
+ * Protects routes by verifying JWT and loading admin from the database.
+ * Attaches admin document to req.admin on success.
+ */
+export const auth = catchAsync(async (req, res, next) => {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
-    return next(new AppError('Authentication required', 401));
+    throw new AppError('Authentication required', 401);
   }
 
   const token = header.split(' ')[1];
 
+  // Verify token
+  let decoded;
   try {
-    const decoded = jwt.verify(token, jwtConfig.secret);
-    req.admin = { id: decoded.id, email: decoded.email };
-    next();
-  } catch (error) {
-    return next(new AppError('Invalid or expired token', 401));
+    decoded = jwt.verify(token, jwtConfig.secret);
+  } catch {
+    throw new AppError('Invalid or expired token', 401);
   }
-};
+
+  // Load admin from database
+  const admin = await Admin.findById(decoded.id).select('-passwordHash');
+  if (!admin) {
+    throw new AppError('Admin account no longer exists', 401);
+  }
+
+  req.admin = admin;
+  next();
+});
