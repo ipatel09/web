@@ -9,6 +9,13 @@ import { jwtConfig } from '../config/jwt.js';
  * Returns admin data (without passwordHash) and JWT token.
  */
 export const login = async (username, password) => {
+  if (!jwtConfig.secret) {
+    throw new AppError(
+      'JWT_SECRET is not configured. Set JWT_SECRET in .env to enable authentication.',
+      500
+    );
+  }
+
   // Find admin by username
   const admin = await Admin.findOne({ username: username.toLowerCase().trim() });
   if (!admin) {

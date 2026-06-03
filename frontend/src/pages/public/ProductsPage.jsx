@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
-import products from '../../data/products';
+import { productsService } from '../../services/products.service';
 
 // Map URL-friendly slugs to actual category names
 const SLUG_TO_CATEGORY = {
@@ -50,6 +50,9 @@ const WHY_PRODUCTS = [
 
 export default function ProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [allProducts, setAllProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState('');
 
   // Read initial category from URL query params
@@ -60,9 +63,30 @@ export default function ProductsPage() {
     }
   }, []); // Run only on mount
 
+  // Fetch products from API
+  useEffect(() => {
+    let cancelled = false;
+    const fetchProducts = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await productsService.getPublic();
+        if (!cancelled) setAllProducts(data || []);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.response?.data?.error?.message || 'Failed to load products');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchProducts();
+    return () => { cancelled = true; };
+  }, []);
+
   const filteredProducts = activeFilter
-    ? products.filter((p) => p.category === activeFilter)
-    : products;
+    ? allProducts.filter((p) => p.category === activeFilter)
+    : allProducts;
 
   const handleFilterChange = (value) => {
     setActiveFilter(value);
@@ -126,13 +150,37 @@ export default function ProductsPage() {
             ))}
           </div>
 
+          {/* Loading */}
+          {loading && (
+            <div className="flex justify-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            </div>
+          )}
+
+          {/* Error */}
+          {error && !loading && (
+            <div className="text-center py-12">
+              <p className="text-red-500 text-sm mb-3">{error}</p>
+              <button
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+              >
+                Try Again
+              </button>
+            </div>
+          )}
+
           {/* Results count */}
-          <p className="text-sm text-gray-500 mb-6 text-center">
-            Showing {filteredProducts.length} of {products.length} products
-          </p>
+          {!loading && !error && (
+            <p className="text-sm text-gray-500 mb-6 text-center">
+              Showing {filteredProducts.length} of {allProducts.length} products
+            </p>
+          )}
 
           {/* Product Grid */}
-          <ProductGrid products={filteredProducts} />
+          {!loading && !error && (
+            <ProductGrid products={filteredProducts} />
+          )}
         </div>
       </section>
 

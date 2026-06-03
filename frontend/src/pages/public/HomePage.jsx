@@ -1,9 +1,10 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import HeroSection from '../../components/shared/HeroSection';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { getFeaturedProducts } from '../../data/products';
+import { productsService } from '../../services/products.service';
 
 // ─── Mock Data ───────────────────────────────────────────────
 
@@ -50,6 +51,29 @@ const TRUST_STATS = [
 export default function HomePage() {
   const { settings } = useSiteSettings();
   const whatsapp = settings?.whatsapp || '+919999999999';
+
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [featuredError, setFeaturedError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchFeatured = async () => {
+      try {
+        const data = await productsService.getFeatured();
+        if (!cancelled) setFeaturedProducts(data || []);
+      } catch (err) {
+        if (!cancelled) {
+          setFeaturedError(err.response?.data?.error?.message || 'Failed to load featured products');
+        }
+      } finally {
+        if (!cancelled) setFeaturedLoading(false);
+      }
+    };
+    fetchFeatured();
+    return () => { cancelled = true; };
+  }, []);
+
   return (
     <div>
       {/* 1. Hero Section */}
@@ -150,7 +174,15 @@ export default function HomePage() {
             </p>
           </div>
           <div className="mt-12">
-            <ProductGrid products={getFeaturedProducts()} />
+            {featuredLoading ? (
+              <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              </div>
+            ) : featuredError ? (
+              <p className="text-center text-red-500 text-sm">{featuredError}</p>
+            ) : (
+              <ProductGrid products={featuredProducts} />
+            )}
           </div>
           <div className="mt-10 text-center">
             <Link

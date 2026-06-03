@@ -1,4 +1,4 @@
-import { gmail } from '../config/gmail.js';
+import { gmail, gmailInitialized } from '../config/gmail.js';
 import logger from '../utils/logger.js';
 
 /**
@@ -50,6 +50,11 @@ export const sendInquiryNotification = async (inquiry) => {
 
   if (!senderEmail) {
     logger.warn('⚠️  GMAIL_SENDER_EMAIL not configured — skipping inquiry email notification');
+    return;
+  }
+
+  if (!gmailInitialized) {
+    logger.warn('⚠️  Gmail client not initialized — skipping inquiry email notification');
     return;
   }
 

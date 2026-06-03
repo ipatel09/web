@@ -230,13 +230,13 @@ export default function AdminProductsPage() {
                       <span className="text-sm text-gray-600">{product.category}</span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <Badge variant={product.isFeatured ? 'warning' : 'default'}>
-                        {product.isFeatured ? 'Featured' : 'Standard'}
+                      <Badge variant={product.featured ? 'warning' : 'default'}>
+                        {product.featured ? 'Featured' : 'Standard'}
                       </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <Badge variant={product.isActive ? 'success' : 'danger'}>
-                        {product.isActive ? 'Active' : 'Inactive'}
+                      <Badge variant={product.active ? 'success' : 'danger'}>
+                        {product.active ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

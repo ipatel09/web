@@ -1,8 +1,12 @@
 import 'dotenv/config';
 import { connectDB } from './config/db.js';
 import { validateEnv } from './config/env.js';
+import { seedAdmin } from './utils/seed.js';
 import { getDbStatus } from './utils/dbStatus.js';
 import app from './app.js';
+
+// config/jwt.js is loaded via the import chain: app → routes → controllers → services → jwt
+// Its side-effect validation of JWT_SECRET runs automatically during app module evaluation.
 
 const PORT = process.env.PORT || 5000;
 
@@ -11,6 +15,14 @@ const start = async () => {
   await connectDB();
 
   const dbStatus = getDbStatus();
+
+  // Auto-seed admin account (idempotent — skips if already exists)
+  if (dbStatus.connected) {
+    await seedAdmin();
+  } else {
+    console.warn('⚠️  Skipping admin seed — database not connected.');
+  }
+
   const dbIcon = dbStatus.connected ? '✓' : '⚠';
   const dbMessage = dbStatus.connected ? 'MongoDB connected' : 'MongoDB not connected';
 

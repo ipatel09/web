@@ -10,8 +10,8 @@ const emptyForm = {
   applications: [],
   specifications: {},
   images: [],
-  isActive: true,
-  isFeatured: false,
+  active: true,
+  featured: false,
   metaTitle: '',
   metaDescription: '',
 };
@@ -44,8 +44,8 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
         applications: product.applications || [],
         specifications: product.specifications || {},
         images: product.images || [],
-        isActive: product.isActive ?? true,
-        isFeatured: product.isFeatured ?? false,
+        active: product.active ?? true,
+        featured: product.featured ?? false,
         metaTitle: product.metaTitle || '',
         metaDescription: product.metaDescription || '',
       });
@@ -316,8 +316,8 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={form.isActive}
-              onChange={(e) => updateField('isActive', e.target.checked)}
+              checked={form.active}
+              onChange={(e) => updateField('active', e.target.checked)}
               className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <span className="text-sm text-gray-700">Active</span>
@@ -325,8 +325,8 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={form.isFeatured}
-              onChange={(e) => updateField('isFeatured', e.target.checked)}
+              checked={form.featured}
+              onChange={(e) => updateField('featured', e.target.checked)}
               className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
             <span className="text-sm text-gray-700">Featured</span>

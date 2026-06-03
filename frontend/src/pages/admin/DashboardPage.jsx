@@ -42,7 +42,7 @@ export default function DashboardPage() {
   // ─── Derived metrics ─────────────────────────────────────
 
   const totalProducts = products.length;
-  const activeProducts = products.filter((p) => p.isActive !== false).length;
+  const activeProducts = products.filter((p) => p.active !== false).length;
   const totalInquiries = inquiries.length;
   const newInquiries = inquiries.filter((i) => i.status === 'new').length;
 

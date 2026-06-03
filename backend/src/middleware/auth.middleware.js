@@ -9,6 +9,13 @@ import { catchAsync } from '../utils/catchAsync.js';
  * Attaches admin document to req.admin on success.
  */
 export const auth = catchAsync(async (req, res, next) => {
+  if (!jwtConfig.secret) {
+    throw new AppError(
+      'JWT_SECRET is not configured. Set JWT_SECRET in .env to enable authentication.',
+      500
+    );
+  }
+
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) {
     throw new AppError('Authentication required', 401);

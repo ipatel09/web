@@ -1,10 +1,11 @@
+import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import ProductCard from '../../components/shared/ProductCard';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { getProductBySlug, getProductsByCategory } from '../../data/products';
+import { productsService } from '../../services/products.service';
 
 const CATEGORY_EMOJIS = {
   'Dehydrated Onion': '🧅',
@@ -18,21 +19,87 @@ const CATEGORY_EMOJIS = {
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
-  const product = getProductBySlug(slug);
-
   const { settings } = useSiteSettings();
   const whatsappNumber = settings?.whatsapp || '+919999999999';
 
-  if (!product) {
+  const [product, setProduct] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchProduct = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await productsService.getBySlug(slug);
+        if (!cancelled) {
+          setProduct(data);
+          // Fetch related products by category
+          const allProducts = await productsService.getPublic({ category: data.category });
+          if (!cancelled) {
+            const related = (allProducts || [])
+              .filter((p) => p._id !== data._id)
+              .slice(0, 4);
+            setRelatedProducts(related);
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          if (err.response?.status === 404) {
+            setProduct(null); // Will trigger Navigate
+          } else {
+            setError(err.response?.data?.error?.message || 'Failed to load product');
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    fetchProduct();
+    return () => { cancelled = true; };
+  }, [slug]);
+
+  // Not found or error — redirect to home
+  if (!loading && !error && product === null) {
     return <Navigate to="/" replace />;
   }
 
-  const relatedProducts = getProductsByCategory(product.category)
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+  const emoji = product ? (CATEGORY_EMOJIS[product.category] || '📦') : '📦';
+  const specEntries = product ? Object.entries(product.specifications || {}) : [];
 
-  const emoji = CATEGORY_EMOJIS[product.category] || '📦';
-  const specEntries = Object.entries(product.specifications);
+  // Loading state
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="flex flex-col items-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <p className="mt-3 text-sm text-gray-500">Loading product...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-sm text-red-600 mb-3">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Product content (product is guaranteed non-null here)
+  if (!product) return null;
 
   return (
     <div>
@@ -210,7 +277,7 @@ export default function ProductDetailPage() {
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Related Products</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedProducts.map((rp) => (
-                <ProductCard key={rp.id} product={rp} />
+                <ProductCard key={rp._id || rp.id} product={rp} />
               ))}
             </div>
           </div>
