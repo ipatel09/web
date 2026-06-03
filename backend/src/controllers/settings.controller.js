@@ -1,31 +1,26 @@
-export const getPublicSettings = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: {}, message: 'Settings fetched' });
-  } catch (error) {
-    next(error);
-  }
-};
+import * as settingsService from '../services/settings.service.js';
+import { catchAsync } from '../utils/catchAsync.js';
 
-export const getLegalContent = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: {}, message: 'Legal content fetched' });
-  } catch (error) {
-    next(error);
-  }
-};
+// ─── Public ─────────────────────────────────────────────────
 
-export const getSettings = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: {}, message: 'Settings fetched' });
-  } catch (error) {
-    next(error);
-  }
-};
+export const getPublicSettings = catchAsync(async (req, res) => {
+  const settings = await settingsService.getPublicSettings();
+  res.json({ success: true, data: settings });
+});
 
-export const updateSettings = async (req, res, next) => {
-  try {
-    res.json({ success: true, data: null, message: 'Settings updated' });
-  } catch (error) {
-    next(error);
-  }
-};
+export const getLegalContent = catchAsync(async (req, res) => {
+  const data = await settingsService.getLegalSettings();
+  res.json({ success: true, data });
+});
+
+// ─── Admin ───────────────────────────────────────────────────
+
+export const getSettings = catchAsync(async (req, res) => {
+  const settings = await settingsService.getAdminSettings();
+  res.json({ success: true, data: settings });
+});
+
+export const updateSettings = catchAsync(async (req, res) => {
+  const settings = await settingsService.updateSettings(req.body);
+  res.json({ success: true, data: settings, message: 'Settings updated successfully' });
+});

@@ -12,6 +12,7 @@ import {
   updateStatusSchema,
   updateNotesSchema,
 } from './validators/inquiry.validator.js';
+import { updateSettingsSchema } from './validators/settings.validator.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/products.routes.js';
 import inquiryRoutes from './routes/inquiries.routes.js';
@@ -65,7 +66,7 @@ app.patch('/api/v1/admin/inquiries/:id/notes', auth, validate(updateNotesSchema)
 
 // Admin routes — settings
 app.get('/api/v1/admin/settings', auth, getSettings);
-app.put('/api/v1/admin/settings', auth, updateSettings);
+app.put('/api/v1/admin/settings', auth, validate(updateSettingsSchema), updateSettings);
 
 // Health check
 app.get('/api/v1/health', (req, res) => {
