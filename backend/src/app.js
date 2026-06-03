@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimiter from './middleware/rateLimiter.middleware.js';
 import errorHandler from './middleware/error.middleware.js';
+import { getDbStatus } from './utils/dbStatus.js';
 import { auth } from './middleware/auth.middleware.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/products.routes.js';
@@ -65,6 +66,7 @@ app.get('/api/v1/health', (req, res) => {
   res.json({
     success: true,
     message: 'API Running',
+    database: getDbStatus(),
     timestamp: new Date().toISOString(),
   });
 });
