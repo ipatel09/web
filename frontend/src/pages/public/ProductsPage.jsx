@@ -1,7 +1,170 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import ProductGrid from '../../components/shared/ProductGrid';
+import Card from '../../components/ui/Card';
+import products from '../../data/products';
+
+const CATEGORY_FILTERS = [
+  { label: 'All Products', value: '' },
+  { label: 'Dehydrated Onion', value: 'Dehydrated Onion' },
+  { label: 'Dehydrated Garlic', value: 'Dehydrated Garlic' },
+  { label: 'Spices', value: 'Spices' },
+  { label: 'Seeds', value: 'Seeds' },
+  { label: 'Herbs', value: 'Herbs' },
+];
+
+const WHY_PRODUCTS = [
+  {
+    icon: '⭐',
+    title: 'Premium Quality',
+    description: 'Every product is carefully sourced and processed to meet the highest quality standards for global buyers.',
+  },
+  {
+    icon: '🌍',
+    title: 'Global Export Standards',
+    description: 'All products comply with international food safety and quality regulations for hassle-free import.',
+  },
+  {
+    icon: '📦',
+    title: 'Reliable Packaging',
+    description: 'Packaging options from consumer-ready packs to bulk exports, designed for product integrity during transit.',
+  },
+  {
+    icon: '🔄',
+    title: 'Consistent Supply',
+    description: 'Year-round availability backed by strong grower relationships and efficient supply chain management.',
+  },
+];
+
+// ─── ProductsPage ─────────────────────────────────────────────
+
 export default function ProductsPage() {
+  const [activeFilter, setActiveFilter] = useState('');
+
+  const filteredProducts = activeFilter
+    ? products.filter((p) => p.category === activeFilter)
+    : products;
+
   return (
     <div>
-      <h1>ProductsPage</h1>
+      {/* 1. Hero Banner */}
+      <section className="relative bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500 rounded-full blur-[128px] opacity-20 translate-x-1/3 -translate-y-1/3" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500 rounded-full blur-[128px] opacity-10 -translate-x-1/4 translate-y-1/4" />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Products' },
+            ]}
+            variant="light"
+          />
+          <div className="mt-4 max-w-3xl">
+            <h1 className="text-4xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+              Our Products
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl text-emerald-50/70 max-w-2xl leading-relaxed">
+              Explore our comprehensive range of premium dehydrated vegetables, spices, seeds and herbs — 
+              carefully sourced and processed for global buyers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Category Filter + 3. Product Grid */}
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-12">
+            {CATEGORY_FILTERS.map((cat) => (
+              <button
+                key={cat.value}
+                onClick={() => setActiveFilter(cat.value)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                  activeFilter === cat.value
+                    ? 'bg-green-700 text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Results count */}
+          <p className="text-sm text-gray-500 mb-6 text-center">
+            Showing {filteredProducts.length} of {products.length} products
+          </p>
+
+          {/* Product Grid */}
+          <ProductGrid products={filteredProducts} />
+        </div>
+      </section>
+
+      {/* 4. Why Our Products */}
+      <section className="py-16 sm:py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Why Our Products</h2>
+            <p className="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+              What makes our product range the preferred choice for buyers worldwide
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WHY_PRODUCTS.map((item) => (
+              <Card key={item.title} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-xl mb-4">
+                  {item.icon}
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
+                <p className="mt-2 text-gray-600 text-sm leading-relaxed">{item.description}</p>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. CTA Section */}
+      <section className="relative bg-gradient-to-r from-green-900 via-emerald-800 to-teal-900 py-16 sm:py-20 overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-10 left-10 w-64 h-64 bg-amber-400 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 right-10 w-64 h-64 bg-emerald-300 rounded-full blur-3xl" />
+        </div>
+
+        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">
+            Interested in Our Products?
+          </h2>
+          <p className="mt-4 text-lg text-emerald-50/80 leading-relaxed max-w-2xl mx-auto">
+            Tell us your requirements — product, quantity, and destination — and we will provide 
+            a competitive quote with detailed specifications.
+          </p>
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Request a Quote
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border-2 border-white/20 hover:border-white/40 text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              Contact Us
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

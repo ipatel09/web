@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import HeroSection from '../../components/shared/HeroSection';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
+import { getFeaturedProducts } from '../../data/products';
 
 // ─── Mock Data ───────────────────────────────────────────────
 
@@ -11,15 +12,6 @@ const CATEGORIES = [
   { name: 'Spices', slug: 'spices', icon: '🌶️', description: 'Cumin, coriander, turmeric & more' },
   { name: 'Seeds', slug: 'seeds', icon: '🌱', description: 'Sesame, mustard, flax & fenugreek' },
   { name: 'Herbs', slug: 'herbs', icon: '🌿', description: 'Oregano, mint, basil & parsley' },
-];
-
-const FEATURED_PRODUCTS = [
-  { _id: 'f1', name: 'Dehydrated Onion Flakes', slug: 'dehydrated-onion-flakes', category: 'Dehydrated Onion', shortDescription: 'Premium quality onion flakes for food processing and seasoning blends.' },
-  { _id: 'f2', name: 'Dehydrated Garlic Granules', slug: 'dehydrated-garlic-granules', category: 'Dehydrated Garlic', shortDescription: 'Pure garlic granules with consistent quality and intense flavor.' },
-  { _id: 'f3', name: 'Cumin Seeds', slug: 'cumin-seeds', category: 'Spices', shortDescription: 'Aromatic cumin seeds sourced from the finest farms.' },
-  { _id: 'f4', name: 'Sesame Seeds', slug: 'sesame-seeds', category: 'Seeds', shortDescription: 'Premium hulled and natural sesame seeds for global buyers.' },
-  { _id: 'f5', name: 'Dried Oregano', slug: 'dried-oregano', category: 'Herbs', shortDescription: 'Wild-grown oregano with rich aroma and flavour.' },
-  { _id: 'f6', name: 'Turmeric Powder', slug: 'turmeric-powder', category: 'Spices', shortDescription: 'High-curcumin turmeric powder for export worldwide.' },
 ];
 
 const WHY_CHOOSE_US = [
@@ -155,7 +147,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="mt-12">
-            <ProductGrid products={FEATURED_PRODUCTS} />
+            <ProductGrid products={getFeaturedProducts()} />
           </div>
           <div className="mt-10 text-center">
             <Link
