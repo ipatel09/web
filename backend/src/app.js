@@ -33,6 +33,7 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 app.use(rateLimiter);
 
@@ -61,7 +62,11 @@ app.put('/api/v1/admin/settings', auth, updateSettings);
 
 // Health check
 app.get('/api/v1/health', (req, res) => {
-  res.json({ success: true, message: 'API is running' });
+  res.json({
+    success: true,
+    message: 'API Running',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Error handler (must be last)

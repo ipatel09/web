@@ -1,10 +1,15 @@
-const requiredVars = ['MONGODB_URI', 'JWT_SECRET', 'FRONTEND_URL'];
+const optionalVars = ['MONGODB_URI', 'JWT_SECRET', 'FRONTEND_URL', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN', 'GMAIL_SENDER_EMAIL'];
 
 export function validateEnv() {
-  for (const key of requiredVars) {
+  let hasErrors = false;
+  for (const key of optionalVars) {
     if (!process.env[key]) {
-      console.error(`Missing required environment variable: ${key}`);
-      process.exit(1);
+      console.warn(`⚠️  Missing environment variable: ${key} (using defaults or skipping related features)`);
+      hasErrors = true;
     }
+  }
+  if (hasErrors) {
+    console.warn('⚠️  Some features may be unavailable until environment variables are configured.');
+    console.warn('   Copy .env.example to .env and fill in the values.');
   }
 }
