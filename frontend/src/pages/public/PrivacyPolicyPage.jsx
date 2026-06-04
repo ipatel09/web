@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import Card from '../../components/ui/Card';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 // ─── Privacy Policy Sections ─────────────────────────────────
 // Structured for future migration to SiteSettings API:
@@ -87,6 +88,7 @@ const PRIVACY_SECTIONS = [
 // ─── PrivacyPolicyPage ───────────────────────────────────────
 
 export default function PrivacyPolicyPage() {
+  usePageTitle('Privacy Policy');
   return (
     <div>
       {/* 1. Hero Banner */}

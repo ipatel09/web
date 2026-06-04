@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { productsService } from '../../services/products.service';
 import ProductForm from '../../components/admin/ProductForm';
 import Modal from '../../components/ui/Modal';
@@ -23,6 +24,7 @@ export default function AdminProductsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading: listLoading, error: listError, refetch } = useProducts();
+  usePageTitle('Products', 'Admin');
 
   const [pageMode, setPageMode] = useState('list'); // 'list' | 'create' | 'edit'
   const [selectedProduct, setSelectedProduct] = useState(null);

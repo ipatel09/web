@@ -1,7 +1,7 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const createInquirySchema = {
-  required: ['contactName', 'email', 'message'],
+  required: ['contactName', 'companyName', 'email', 'message'],
   fields: {
     email: {
       pattern: EMAIL_REGEX,

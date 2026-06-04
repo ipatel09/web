@@ -12,6 +12,10 @@ import {
   updateStatusSchema,
   updateNotesSchema,
 } from './validators/inquiry.validator.js';
+import {
+  createProductSchema,
+  updateProductSchema,
+} from './validators/product.validator.js';
 import { updateSettingsSchema } from './validators/settings.validator.js';
 import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/products.routes.js';
@@ -54,8 +58,8 @@ app.use('/api/v1/settings', settingsRoutes);
 // Admin routes — products
 app.get('/api/v1/admin/products', auth, getAllProducts);
 app.get('/api/v1/admin/products/:id', auth, getProductById);
-app.post('/api/v1/admin/products', auth, createProduct);
-app.put('/api/v1/admin/products/:id', auth, updateProduct);
+app.post('/api/v1/admin/products', auth, validate(createProductSchema), createProduct);
+app.put('/api/v1/admin/products/:id', auth, validate(updateProductSchema), updateProduct);
 app.delete('/api/v1/admin/products/:id', auth, deleteProduct);
 
 // Admin routes — inquiries

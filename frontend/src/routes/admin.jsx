@@ -19,7 +19,8 @@ export const adminRoutes = {
     { path: '/admin', element: <DashboardPage /> },
     { path: '/admin/dashboard', element: <DashboardPage /> },
     { path: '/admin/products', element: <AdminProductsPage /> },
-    { path: '/admin/products/new', element: <AdminProductsPage /> },
+    // NOTE: /admin/products/new is intentionally omitted — it's handled
+    // by /admin/products/:id with the component detecting id === 'new'
     { path: '/admin/products/:id', element: <AdminProductsPage /> },
     { path: '/admin/inquiries', element: <InquiriesPage /> },
     { path: '/admin/settings', element: <SettingsPage /> },

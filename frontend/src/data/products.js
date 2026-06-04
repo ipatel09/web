@@ -87,7 +87,8 @@ const products = [
     active: true,
   },
 
-  // ── Spices ──
+  // ── Spices (commented out — not currently exported) ──
+  /*
   {
     id: 'p7',
     slug: 'turmeric-powder',
@@ -130,8 +131,10 @@ const products = [
     featured: true,
     active: true,
   },
+  */
 
-  // ── Seeds ──
+  // ── Seeds (commented out — not currently exported) ──
+  /*
   {
     id: 'p10',
     slug: 'sesame-seeds',
@@ -160,8 +163,10 @@ const products = [
     featured: false,
     active: true,
   },
+  */
 
-  // ── Herbs ──
+  // ── Herbs (commented out — not currently exported) ──
+  /*
   {
     id: 'p12',
     slug: 'dried-oregano',
@@ -190,6 +195,7 @@ const products = [
     featured: false,
     active: true,
   },
+  */
 ];
 
 // ─── Helper Functions ─────────────────────────────────────────

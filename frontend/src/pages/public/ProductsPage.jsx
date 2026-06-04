@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { productsService } from '../../services/products.service';
 
 // Map URL-friendly slugs to actual category names
@@ -49,6 +50,7 @@ const WHY_PRODUCTS = [
 // ─── ProductsPage ─────────────────────────────────────────────
 
 export default function ProductsPage() {
+  usePageTitle('Products');
   const [searchParams, setSearchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -123,7 +125,7 @@ export default function ProductsPage() {
               Our Products
             </h1>
             <p className="mt-4 text-lg sm:text-xl text-emerald-50/70 max-w-2xl leading-relaxed">
-              Explore our comprehensive range of premium dehydrated vegetables, spices, seeds and herbs — 
+              Explore our range of premium dehydrated onion and garlic products — 
               carefully sourced and processed for global buyers.
             </p>
           </div>

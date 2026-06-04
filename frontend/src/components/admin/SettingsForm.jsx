@@ -95,7 +95,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           name="address"
           value={settings?.address || ''}
           onChange={handleChange}
-          placeholder="123 Trade Street, Business District"
+          placeholder="Mahuva, Gujarat, India"
           disabled={loading}
         />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -104,7 +104,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
             name="phone"
             value={settings?.phone || ''}
             onChange={handleChange}
-            placeholder="+91 9999999999"
+            placeholder="+91 1234567890"
             disabled={loading}
           />
           <Field
@@ -112,7 +112,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
             name="whatsapp"
             value={settings?.whatsapp || ''}
             onChange={handleChange}
-            placeholder="+919999999999"
+            placeholder="+91 1234567890"
             disabled={loading}
           />
         </div>
@@ -134,7 +134,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           as="textarea"
           value={settings?.heroSubtitle || ''}
           onChange={handleChange}
-          placeholder="Supplying dehydrated vegetables, spices, seeds and herbs to global markets."
+          placeholder="Supplying dehydrated vegetables to global markets."
           disabled={loading}
         />
         <Field
@@ -154,7 +154,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           name="siteTitle"
           value={settings?.siteTitle || ''}
           onChange={handleChange}
-          placeholder="Exporter Company — Premium Agricultural Exports"
+          placeholder="MKG International Inc. — Premium Agricultural Exports"
           disabled={loading}
         />
         <Field
@@ -163,7 +163,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           as="textarea"
           value={settings?.metaDescription || ''}
           onChange={handleChange}
-          placeholder="Premium exporter of dehydrated onions, garlic, spices, seeds and herbs."
+          placeholder="Premium exporter of dehydrated onions, garlic and vegetables."
           disabled={loading}
         />
         <Field
@@ -171,7 +171,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           name="keywords"
           value={settings?.keywords || ''}
           onChange={handleChange}
-          placeholder="dehydrated onion, dehydrated garlic, spice export, agricultural products"
+          placeholder="dehydrated onion, dehydrated garlic, dehydrated vegetables, agricultural products"
           disabled={loading}
         />
       </Section>
@@ -184,7 +184,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           as="textarea"
           value={settings?.footerText || ''}
           onChange={handleChange}
-          placeholder="© 2026 Exporter Company. All rights reserved."
+          placeholder="© 2026 MKG International Inc. All rights reserved."
           disabled={loading}
         />
       </Section>

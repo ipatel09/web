@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { settingsService } from '../../services/settings.service';
 import SettingsForm from '../../components/admin/SettingsForm';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 // ─── Component ──────────────────────────────────────────────
 
 export default function SettingsPage() {
+  usePageTitle('Settings', 'Admin');
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

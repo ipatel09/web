@@ -31,8 +31,8 @@ const inquirySchema = new mongoose.Schema(
       trim: true,
     },
     quantity: {
-      type: Number,
-      min: [0, 'Quantity must be a positive number'],
+      type: String,
+      trim: true,
     },
     message: {
       type: String,

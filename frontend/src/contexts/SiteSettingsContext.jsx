@@ -8,10 +8,10 @@ const MOCK_SETTINGS = {
   email: 'info@example.com',
   whatsapp: '+919999999999',
   heroTitle: 'Premium Agricultural Exports Worldwide',
-  heroSubtitle: 'Supplying dehydrated vegetables, spices, seeds and herbs to global markets.',
+  heroSubtitle: 'Supplying premium dehydrated onion and garlic products to global markets.',
   heroImage: '',
   siteTitle: 'Exporter Company — Premium Agricultural Exports',
-  metaDescription: 'Premium exporter of dehydrated onions, garlic, spices, seeds and herbs.',
+  metaDescription: 'Premium exporter of dehydrated onion and garlic products.',
   keywords: 'dehydrated onion, dehydrated garlic, spice export, agricultural products',
   footerText: '© 2026 Exporter Company. All rights reserved.',
 };

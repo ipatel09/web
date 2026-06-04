@@ -3,6 +3,7 @@ import { productsService } from '../../services/products.service';
 import { inquiriesService } from '../../services/inquiries.service';
 import StatCard from '../../components/admin/StatCard';
 import RecentInquiriesTable from '../../components/admin/RecentInquiriesTable';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 // ─── Constants ──────────────────────────────────────────────
 
@@ -11,6 +12,7 @@ const STATUS_LABELS = ['new', 'contacted', 'quoted', 'closed'];
 // ─── Component ──────────────────────────────────────────────
 
 export default function DashboardPage() {
+  usePageTitle('Dashboard', 'Admin');
   const [products, setProducts] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);

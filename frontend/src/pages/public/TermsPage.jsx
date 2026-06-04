@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import Card from '../../components/ui/Card';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 // ─── Terms & Conditions Sections ─────────────────────────────
 // Structured for future migration to SiteSettings API:
@@ -98,6 +99,7 @@ const TERMS_SECTIONS = [
 // ─── TermsPage ───────────────────────────────────────────────
 
 export default function TermsPage() {
+  usePageTitle('Terms & Conditions');
   return (
     <div>
       {/* 1. Hero Banner */}

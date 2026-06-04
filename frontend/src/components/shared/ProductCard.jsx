@@ -1,40 +1,49 @@
 import { Link } from 'react-router-dom';
 
-const CATEGORY_COLORS = {
-  'Dehydrated Onion': 'bg-amber-100 text-amber-800',
-  'Dehydrated Garlic': 'bg-orange-100 text-orange-800',
-  'Spices': 'bg-red-100 text-red-800',
-  'Seeds': 'bg-green-100 text-green-800',
-  'Herbs': 'bg-emerald-100 text-emerald-800',
-};
-
-const CATEGORY_IMAGES = {
+const CATEGORY_EMOJIS = {
   'Dehydrated Onion': '🧅',
   'Dehydrated Garlic': '🧄',
-  'Spices': '🌶️',
-  'Seeds': '🌱',
-  'Herbs': '🌿',
+  // 'Spices': '🌶️',
+  // 'Seeds': '🌱',
+  // 'Herbs': '🌿',
 };
 
 export default function ProductCard({ product }) {
-  const catKey = product?.category;
-  const badgeColor = CATEGORY_COLORS[catKey] || 'bg-gray-100 text-gray-800';
-  const emoji = CATEGORY_IMAGES[catKey] || '📦';
+  const emoji = CATEGORY_EMOJIS[product?.category] || '📦';
+  const isFeatured = product?.featured;
 
   return (
     <Link
       to={`/products/${product?.slug || '#'}`}
-      className="group block bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+      className="group relative block bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5"
     >
+      {/* Featured badge */}
+      {isFeatured && (
+        <div className="absolute top-3 right-3 z-10 bg-amber-500 text-gray-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+          Featured
+        </div>
+      )}
+
       {/* Image area */}
-      <div className="relative h-52 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden">
-        <span className="text-6xl group-hover:scale-110 transition-transform duration-500">
-          {emoji}
-        </span>
-        <span className={`absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${badgeColor}`}>
+      <div className="relative h-52 bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center overflow-hidden">
+        <span className="text-6xl group-hover:scale-110 transition-transform duration-500">{emoji}</span>
+
+        {/* Category pill */}
+        <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-950/80 text-green-100 backdrop-blur-sm">
           {product?.category || 'Category'}
         </span>
+
+        {/* Hover overlay CTA */}
+        <div className="absolute inset-0 bg-green-950/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <span className="flex items-center gap-2 bg-amber-500 text-gray-900 font-bold text-sm px-5 py-2.5 rounded-lg shadow-lg">
+            Request Quote
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </span>
+        </div>
       </div>
+
       {/* Content */}
       <div className="p-5">
         <h3 className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors line-clamp-1">
@@ -45,7 +54,7 @@ export default function ProductCard({ product }) {
             {product.shortDescription}
           </p>
         )}
-        <div className="mt-4 flex items-center text-sm font-medium text-green-600 group-hover:text-green-700 transition-colors">
+        <div className="mt-4 flex items-center text-sm font-medium text-green-700 group-hover:text-green-800 transition-colors">
           View Details
           <svg className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />

@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { connectDB } from '../config/db.js';
 import Admin from '../models/Admin.js';
@@ -50,8 +52,11 @@ async function seed() {
   process.exit(0);
 }
 
-// Run directly: node src/utils/seed.js
-seed().catch((err) => {
-  console.error('Seed error:', err);
-  process.exit(1);
-});
+// Run directly: node backend/src/utils/seed.js
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  seed().catch((err) => {
+    console.error('Seed error:', err);
+    process.exit(1);
+  });
+}

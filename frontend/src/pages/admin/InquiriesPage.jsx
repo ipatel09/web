@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useInquiries } from '../../hooks/useInquiries';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { inquiriesService } from '../../services/inquiries.service';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -40,6 +41,7 @@ function formatDateShort(dateStr) {
 // ─── Component ──────────────────────────────────────────────
 
 export default function InquiriesPage() {
+  usePageTitle('Inquiries', 'Admin');
   const { inquiries, loading, error, refetch } = useInquiries();
   const [successMsg, setSuccessMsg] = useState('');
 

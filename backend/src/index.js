@@ -26,9 +26,18 @@ const start = async () => {
   const dbIcon = dbStatus.connected ? '✓' : '⚠';
   const dbMessage = dbStatus.connected ? 'MongoDB connected' : 'MongoDB not connected';
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`${'✓'} Server running on port ${PORT}`);
     console.log(`${dbIcon} ${dbMessage}`);
+  });
+
+  server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`✖ Port ${PORT} is already in use. Stop the other server or set a different PORT in backend/.env.`);
+      process.exit(1);
+    }
+
+    throw error;
   });
 };
 

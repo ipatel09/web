@@ -5,6 +5,7 @@ import ProductCard from '../../components/shared/ProductCard';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import { productsService } from '../../services/products.service';
 
 const CATEGORY_EMOJIS = {
@@ -26,6 +27,8 @@ export default function ProductDetailPage() {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  usePageTitle(product ? product.name : 'Product');
 
   useEffect(() => {
     let cancelled = false;
@@ -68,6 +71,9 @@ export default function ProductDetailPage() {
 
   const emoji = product ? (CATEGORY_EMOJIS[product.category] || '📦') : '📦';
   const specEntries = product ? Object.entries(product.specifications || {}) : [];
+  const packagingOptions = product?.packaging
+    ? product.packaging.split(',').map((option) => option.trim()).filter(Boolean)
+    : [];
 
   // Loading state
   if (loading) {
@@ -225,11 +231,12 @@ export default function ProductDetailPage() {
       )}
 
       {/* 5. Packaging Section */}
+      {(packagingOptions.length > 0 || product.packaging) && (
       <section className="py-14 sm:py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">Packaging</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-3xl">
-            {product.packaging.split(',').map((option, i) => (
+            {packagingOptions.map((option, i) => (
               <Card key={i} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-6 border border-gray-100 hover:border-green-200">
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                   <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -250,6 +257,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 6. Applications Section */}
       {product.applications?.length > 0 && (

@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { inquiriesService } from '../../services/inquiries.service';
+import { productsService } from '../../services/products.service';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
 import Textarea from '../../components/ui/Textarea';
 import Select from '../../components/ui/Select';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import products from '../../data/products';
 
 // ─── Mock Contact Info (Fallback) ────────────────────────────
@@ -64,6 +66,7 @@ const WHY_CONTACT = [
 export default function ContactPage() {
   const { settings } = useSiteSettings();
   const [searchParams] = useSearchParams();
+  usePageTitle('Contact Us');
 
   // Contact info from settings or fallback
   const contact = {
@@ -93,13 +96,28 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  // Pre-fill product from URL query param
+  // Pre-fill product name from URL query param
   useEffect(() => {
     const productSlug = searchParams.get('product');
+
     if (productSlug) {
-      const matched = products.find((p) => p.slug === productSlug);
-      if (matched) {
-        setFormData((prev) => ({ ...prev, product: matched.name }));
+      // First try local data (fast)
+      const local = products.find((p) => p.slug === productSlug);
+      if (local) {
+        setFormData((prev) => ({ ...prev, product: local.name }));
+      } else {
+        // Fall back to API for products only in the database
+        productsService.getBySlug(productSlug)
+          .then((data) => {
+            if (data) {
+              setFormData((prev) => ({ ...prev, product: data.name }));
+            }
+          })
+          .catch(() => {
+            // If API also fails, derive a readable name from the slug
+            const fallback = productSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            setFormData((prev) => ({ ...prev, product: fallback }));
+          });
       }
     }
   }, [searchParams]);
@@ -417,22 +435,36 @@ export default function ContactPage() {
                     <label htmlFor="product" className="block text-sm font-medium text-gray-700 mb-1.5">
                       Product of Interest <span className="text-red-500">*</span>
                     </label>
-                    <Select
-                      id="product"
-                      name="product"
-                      value={formData.product}
-                      onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
-                        errors.product ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
-                      }`}
-                    >
-                      <option value="">Select a product</option>
-                      {products.map((p) => (
-                        <option key={p.id} value={p.name}>
-                          {p.name} — {p.category}
-                        </option>
-                      ))}
-                    </Select>
+                    {searchParams.get('product') && formData.product ? (
+                      /* Pre-filled from product page — show read-only */
+                      <div className="flex items-center justify-between w-full px-4 py-2.5 rounded-lg border border-green-200 bg-green-50 text-sm text-green-800 font-medium">
+                        <span>{formData.product}</span>
+                        <button
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, product: '' }))}
+                          className="text-xs text-green-600 hover:text-green-800 underline ml-4"
+                        >
+                          Change
+                        </button>
+                      </div>
+                    ) : (
+                      <Select
+                        id="product"
+                        name="product"
+                        value={formData.product}
+                        onChange={handleChange}
+                        className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
+                          errors.product ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
+                        }`}
+                      >
+                        <option value="">Select a product</option>
+                        {products.map((p) => (
+                          <option key={p.id} value={p.name}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </Select>
+                    )}
                     {errors.product && (
                       <p className="mt-1 text-xs text-red-500">{errors.product}</p>
                     )}
