@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import { validateEnv } from './config/env.js';
 import { seedAdmin } from './utils/seed.js';
@@ -39,6 +40,27 @@ const start = async () => {
 
     throw error;
   });
+
+  // ─── Graceful Shutdown ───────────────────────────────────
+  const shutdown = (signal) => {
+    console.log(`\n${signal} received — shutting down gracefully...`);
+    server.close(() => {
+      console.log('✓ HTTP server closed');
+      mongoose.connection.close(false).then(() => {
+        console.log('✓ MongoDB connection closed');
+        process.exit(0);
+      });
+    });
+
+    // Force shutdown after 10 seconds
+    setTimeout(() => {
+      console.error('✖ Forced shutdown after timeout');
+      process.exit(1);
+    }, 10000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 };
 
 start();

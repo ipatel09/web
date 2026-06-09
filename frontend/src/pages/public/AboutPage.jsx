@@ -12,10 +12,10 @@ const WHY_CHOOSE = [
 ];
 
 const TIMELINE = [
-  { year: '2024', title: 'Founded', description: 'Established with a vision for premium dehydrated agricultural exports to global markets.' },
-  { year: '2025', title: 'First Exports', description: 'Completed first international export shipments with positive buyer feedback.' },
-  { year: '2025', title: 'Certifications', description: 'Achieved HACCP and food safety certifications for manufacturing excellence.' },
-  { year: '2026', title: 'Growing Network', description: 'Expanding global presence with new buyer partnerships across multiple countries.' },
+  { id: 't1', year: '2024', title: 'Founded', description: 'Established with a vision for premium dehydrated agricultural exports to global markets.' },
+  { id: 't2', year: '2025', title: 'First Exports', description: 'Completed first international export shipments with positive buyer feedback.' },
+  { id: 't3', year: '2025', title: 'Certifications', description: 'Achieved HACCP and food safety certifications for manufacturing excellence.' },
+  { id: 't4', year: '2026', title: 'Growing Network', description: 'Expanding global presence with new buyer partnerships across multiple countries.' },
 ];
 
 const INFRASTRUCTURE = [
@@ -112,7 +112,7 @@ export default function AboutPage() {
             <div className="absolute left-6 sm:left-1/2 top-0 bottom-0 w-0.5 bg-green-200 -translate-x-1/2" />
             <div className="space-y-10">
               {TIMELINE.map((item, i) => (
-                <div key={item.year} className={`relative flex items-start gap-6 ${i % 2 === 0 ? 'sm:flex-row' : 'sm:flex-row-reverse'}`}>
+                <div key={item.id} className={`relative flex items-start gap-6 ${i % 2 === 0 ? 'sm:flex-row' : 'sm:flex-row-reverse'}`}>
                   {/* Dot */}
                   <div className="absolute left-6 sm:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-green-700 border-4 border-green-50 z-10 flex-shrink-0 mt-1" />
                   {/* Content */}
@@ -196,7 +196,8 @@ export default function AboutPage() {
       </section>
 
       {/* 6. Infrastructure */}
-      <section className="py-16 sm:py-20 bg-white">        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <p className="text-xs font-semibold text-green-600 tracking-widest uppercase mb-3">Operations</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-gray-900">Infrastructure &amp; Operations</h2>

@@ -198,18 +198,4 @@ const products = [
   */
 ];
 
-// ─── Helper Functions ─────────────────────────────────────────
-
-export function getProductBySlug(slug) {
-  return products.find((p) => p.slug === slug) || null;
-}
-
-export function getProductsByCategory(category) {
-  return products.filter((p) => p.category === category);
-}
-
-export function getFeaturedProducts() {
-  return products.filter((p) => p.featured);
-}
-
 export default products;

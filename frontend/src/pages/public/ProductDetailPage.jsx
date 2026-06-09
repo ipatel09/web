@@ -7,6 +7,7 @@ import Table from '../../components/ui/Table';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { productsService } from '../../services/products.service';
+import { generateWhatsAppUrl } from '../../utils/helpers';
 
 const CATEGORY_EMOJIS = {
   'Dehydrated Onion': '🧅',
@@ -80,7 +81,7 @@ export default function ProductDetailPage() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="flex flex-col items-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
           <p className="mt-3 text-sm text-gray-500">Loading product...</p>
         </div>
       </div>
@@ -164,9 +165,9 @@ export default function ProductDetailPage() {
               </p>
 
               {/* Action buttons */}
-              <div className="mt-8 flex flex-col sm:flex-row gap-4">
+              <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3">
                 <Link
-                  to={`/contact?product=${product.slug}`}
+                  to={`/contact?product=${product.slug}&request=quote`}
                   className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -174,8 +175,20 @@ export default function ProductDetailPage() {
                   </svg>
                   Request a Quote
                 </Link>
+                <Link
+                  to={`/contact?product=${product.slug}&request=sample`}
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border border-gray-300 hover:border-green-400 text-gray-800 hover:text-green-700 font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
+                >
+                  Request Sample
+                </Link>
+                <Link
+                  to={`/contact?product=${product.slug}&request=specifications`}
+                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border border-gray-300 hover:border-amber-400 text-gray-800 hover:text-amber-700 font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
+                >
+                  Request Specifications
+                </Link>
                 <a
-                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`I'm interested in: ${product.name} (${window.location.href})`)}`}
+                  href={generateWhatsAppUrl(whatsappNumber, `I'm interested in: ${product.name} (${window.location.href})`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-green-500 hover:bg-green-400 text-white font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
@@ -229,6 +242,36 @@ export default function ProductDetailPage() {
           </div>
         </section>
       )}
+
+      {/* 5. Documentation Section */}
+      <section className="py-14 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold text-green-600 tracking-widest uppercase mb-3">Quality Documents</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Documentation available on request</h2>
+            <p className="mt-3 text-gray-600 leading-relaxed">
+              Share your destination market and required standards. Our team can support product specifications,
+              COA, origin statements and other buyer documents where applicable.
+            </p>
+          </div>
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {['Product Specifications', 'COA Support', 'Country of Origin', 'Allergen Statement'].map((doc) => (
+              <div key={doc} className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700">
+                {doc}
+              </div>
+            ))}
+          </div>
+          <Link
+            to={`/contact?product=${product.slug}&type=documents`}
+            className="mt-8 inline-flex items-center gap-2 bg-green-950 hover:bg-green-800 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+          >
+            Request Specifications
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </div>
+      </section>
 
       {/* 5. Packaging Section */}
       {(packagingOptions.length > 0 || product.packaging) && (
@@ -309,7 +352,7 @@ export default function ProductDetailPage() {
           </p>
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              to={`/contact?product=${product.slug}`}
+              to={`/contact?product=${product.slug}&request=quote`}
               className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,13 +361,16 @@ export default function ProductDetailPage() {
               Request a Quote
             </Link>
             <Link
-              to="/contact"
+              to={`/contact?product=${product.slug}&request=sample`}
               className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border-2 border-white/20 hover:border-white/40 text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-              Contact Us
+              Request Sample
+            </Link>
+            <Link
+              to={`/contact?product=${product.slug}&request=specifications`}
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border-2 border-white/20 hover:border-white/40 text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
+            >
+              Request Specifications
             </Link>
           </div>
         </div>

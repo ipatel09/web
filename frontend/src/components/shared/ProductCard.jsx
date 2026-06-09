@@ -1,22 +1,28 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
+// Extract product form from name (e.g. "Dehydrated Onion Flakes" → "Flakes")
+const FORM_REGEX = /(Flakes|Granules|Powder|Minced|Kibbled)\b/i;
 
 const CATEGORY_EMOJIS = {
   'Dehydrated Onion': '🧅',
   'Dehydrated Garlic': '🧄',
-  // 'Spices': '🌶️',
-  // 'Seeds': '🌱',
-  // 'Herbs': '🌿',
 };
 
 export default function ProductCard({ product }) {
+  const [imgError, setImgError] = useState(false);
   const emoji = CATEGORY_EMOJIS[product?.category] || '📦';
   const isFeatured = product?.featured;
 
+  // Extract form from name
+  const formMatch = product?.name?.match(FORM_REGEX);
+  const productForm = formMatch ? formMatch[1] : null;
+
+  // First product image or fallback to a generic path
+  const imgSrc = product?.images?.[0];
+
   return (
-    <Link
-      to={`/products/${product?.slug || '#'}`}
-      className="group relative block bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5"
-    >
+    <div className="group relative block bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5">
       {/* Featured badge */}
       {isFeatured && (
         <div className="absolute top-3 right-3 z-10 bg-amber-500 text-gray-900 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
@@ -25,42 +31,89 @@ export default function ProductCard({ product }) {
       )}
 
       {/* Image area */}
-      <div className="relative h-52 bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center overflow-hidden">
-        <span className="text-6xl group-hover:scale-110 transition-transform duration-500">{emoji}</span>
+      <Link to={`/products/${product?.slug || '#'}`} className="block">
+        <div className="relative h-52 bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center overflow-hidden">
+          {imgSrc && !imgError ? (
+            <img
+              src={imgSrc}
+              alt={product?.name || ''}
+              className="h-full w-full object-cover"
+              onError={() => setImgError(true)}
+              loading="lazy"
+            />
+          ) : (
+            <span className="text-6xl group-hover:scale-110 transition-transform duration-500">{emoji}</span>
+          )}
 
-        {/* Category pill */}
-        <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-950/80 text-green-100 backdrop-blur-sm">
-          {product?.category || 'Category'}
-        </span>
-
-        {/* Hover overlay CTA */}
-        <div className="absolute inset-0 bg-green-950/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <span className="flex items-center gap-2 bg-amber-500 text-gray-900 font-bold text-sm px-5 py-2.5 rounded-lg shadow-lg">
-            Request Quote
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
+          {/* Category pill */}
+          <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-950/80 text-green-100 backdrop-blur-sm">
+            {product?.category || 'Category'}
           </span>
+
+          {/* Form badge */}
+          {productForm && (
+            <span className="absolute bottom-3 left-3 inline-flex items-center px-2.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/90 text-gray-900 backdrop-blur-sm">
+              {productForm}
+            </span>
+          )}
         </div>
-      </div>
+      </Link>
 
       {/* Content */}
       <div className="p-5">
-        <h3 className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors line-clamp-1">
-          {product?.name || 'Product Name'}
-        </h3>
-        {product?.shortDescription && (
-          <p className="mt-1.5 text-sm text-gray-500 line-clamp-2 leading-relaxed">
-            {product.shortDescription}
+        <Link to={`/products/${product?.slug || '#'}`}>
+          <h3 className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors line-clamp-1">
+            {product?.name || 'Product Name'}
+          </h3>
+          {product?.shortDescription && (
+            <p className="mt-1.5 text-sm text-gray-500 line-clamp-2 leading-relaxed">
+              {product.shortDescription}
+            </p>
+          )}
+        </Link>
+
+        {/* Packaging info */}
+        {product?.packaging && (
+          <p className="mt-3 text-[11px] text-gray-400 line-clamp-1">
+            📦 {product.packaging.split(',').map(s => s.trim()).slice(0, 2).join(', ')}
+            {product.packaging.split(',').length > 2 && '…'}
           </p>
         )}
-        <div className="mt-4 flex items-center text-sm font-medium text-green-700 group-hover:text-green-800 transition-colors">
-          View Details
-          <svg className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-          </svg>
+
+        {/* Quick actions */}
+        <div className="mt-4 flex items-center gap-2">
+          <Link
+            to={`/contact?product=${product?.slug}&request=quote`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 inline-flex items-center justify-center gap-1 bg-green-950 hover:bg-green-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Quote
+          </Link>
+          <Link
+            to={`/contact?product=${product?.slug}&request=specifications`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 inline-flex items-center justify-center gap-1 border border-gray-200 hover:border-green-400 text-gray-700 hover:text-green-700 text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Specs
+          </Link>
+          <Link
+            to={`/products/${product?.slug || '#'}`}
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 inline-flex items-center justify-center gap-1 border border-gray-200 hover:border-amber-400 text-gray-700 hover:text-amber-700 text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Details
+          </Link>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }

@@ -20,3 +20,15 @@ export function formatDate(dateStr) {
     day: 'numeric',
   });
 }
+
+// Generate a modern WhatsApp send URL
+// Uses /send/ format to avoid redirect loops on desktop
+// https://api.whatsapp.com/send/?phone=<PHONE>&text=<MSG>&type=phone_number&app_absent=0
+export function generateWhatsAppUrl(phone, message = '') {
+  const cleanPhone = phone.replace(/\D/g, '');
+  const base = `https://api.whatsapp.com/send/?phone=${cleanPhone}&type=phone_number&app_absent=0`;
+  if (message) {
+    return `${base}&text=${encodeURIComponent(message)}`;
+  }
+  return base;
+}

@@ -9,7 +9,8 @@ import Textarea from '../../components/ui/Textarea';
 import Select from '../../components/ui/Select';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import products from '../../data/products';
+import fallbackProducts from '../../data/products';
+import { generateWhatsAppUrl } from '../../utils/helpers';
 
 // ─── Mock Contact Info (Fallback) ────────────────────────────
 
@@ -61,6 +62,14 @@ const WHY_CONTACT = [
   },
 ];
 
+const REQUEST_TYPES = [
+  { value: 'quote', label: 'Request Quote' },
+  { value: 'sample', label: 'Request Sample' },
+  { value: 'specifications', label: 'Request Specifications' },
+  { value: 'documents', label: 'Request Documents' },
+  { value: 'sales', label: 'Contact Sales' },
+];
+
 // ─── ContactPage ─────────────────────────────────────────────
 
 export default function ContactPage() {
@@ -85,6 +94,7 @@ export default function ContactPage() {
     phone: '',
     product: '',
     quantity: '',
+    requestType: searchParams.get('request') || searchParams.get('type') || 'quote',
     message: '',
   });
 
@@ -96,29 +106,52 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
+  // API product list (live from MongoDB)
+  const [apiProducts, setApiProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+
+  // Fetch all active products from API on mount
+  useEffect(() => {
+    let cancelled = false;
+    productsService.getPublic()
+      .then((data) => { if (!cancelled) setApiProducts(data || []); })
+      .catch(() => { if (!cancelled) setApiProducts(fallbackProducts); })
+      .finally(() => { if (!cancelled) setProductsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Derive the display list — sorted alphabetically by name
+  const productOptions = [...(apiProducts.length > 0 ? apiProducts : fallbackProducts)]
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
   // Pre-fill product name from URL query param
   useEffect(() => {
     const productSlug = searchParams.get('product');
+    const requestType = searchParams.get('request') || searchParams.get('type');
+
+    if (requestType && REQUEST_TYPES.some((type) => type.value === requestType)) {
+      setFormData((prev) => ({ ...prev, requestType }));
+    }
 
     if (productSlug) {
-      // First try local data (fast)
-      const local = products.find((p) => p.slug === productSlug);
-      if (local) {
-        setFormData((prev) => ({ ...prev, product: local.name }));
-      } else {
-        // Fall back to API for products only in the database
-        productsService.getBySlug(productSlug)
-          .then((data) => {
-            if (data) {
-              setFormData((prev) => ({ ...prev, product: data.name }));
-            }
-          })
-          .catch(() => {
-            // If API also fails, derive a readable name from the slug
+      // Try API first (authoritative source), fall back to local data or slug-derived name
+      productsService.getBySlug(productSlug)
+        .then((data) => {
+          if (data) {
+            setFormData((prev) => ({ ...prev, product: data.name }));
+          }
+        })
+        .catch(() => {
+          // Fall back to local data
+          const local = (apiProducts.length > 0 ? apiProducts : fallbackProducts).find((p) => p.slug === productSlug);
+          if (local) {
+            setFormData((prev) => ({ ...prev, product: local.name }));
+          } else {
+            // Derive a readable name from the slug
             const fallback = productSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
             setFormData((prev) => ({ ...prev, product: fallback }));
-          });
-      }
+          }
+        });
     }
   }, [searchParams]);
 
@@ -173,6 +206,7 @@ export default function ContactPage() {
         phone: '',
         product: '',
         quantity: '',
+        requestType: 'quote',
         message: '',
       });
     } catch (err) {
@@ -274,7 +308,7 @@ export default function ContactPage() {
               <h3 className="text-lg font-semibold text-gray-900">WhatsApp</h3>
               <p className="mt-2 text-gray-600 text-sm leading-relaxed">
                 <a
-                  href={`https://wa.me/${contact.whatsapp}`}
+                  href={generateWhatsAppUrl(contact.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-green-700 transition-colors"
@@ -283,6 +317,68 @@ export default function ContactPage() {
                 </a>
               </p>
             </Card>
+          </div>
+        </div>
+      </section>
+
+  {/* ─── Map & Contact Actions ────────────────────────────── */}
+      <section className="py-12 sm:py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="lg:flex lg:gap-10 lg:items-stretch">
+            {/* Map */}
+            <div className="lg:w-3/5">
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden h-full">
+                <iframe
+                  title="Company location on Google Maps"
+                  src={`https://www.google.com/maps?q=${encodeURIComponent(contact.address)}&output=embed`}
+                  className="h-72 sm:h-80 w-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+            {/* Actions */}
+            <div className="lg:w-2/5 mt-6 lg:mt-0 flex flex-col justify-center">
+              <h3 className="text-xl font-semibold text-gray-900">Visit or Contact Us</h3>
+              <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                {contact.address}
+              </p>
+              <div className="mt-6 flex flex-col sm:flex-row lg:flex-col gap-3">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-green-950 hover:bg-green-800 text-white font-semibold px-6 py-3 rounded-lg transition-colors text-sm"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Get Directions
+                </a>
+                <a
+                  href={`tel:${contact.phone}`}
+                  className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-green-400 text-gray-800 hover:text-green-700 font-semibold px-6 py-3 rounded-lg transition-colors text-sm"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                  </svg>
+                  Call Us
+                </a>
+                <a
+                  href={generateWhatsAppUrl(contact.whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 border border-gray-300 hover:border-green-400 text-gray-800 hover:text-green-700 font-semibold px-6 py-3 rounded-lg transition-colors text-sm"
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
+                  </svg>
+                  WhatsApp Us
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -457,9 +553,11 @@ export default function ContactPage() {
                           errors.product ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                         }`}
                       >
-                        <option value="">Select a product</option>
-                        {products.map((p) => (
-                          <option key={p.id} value={p.name}>
+                        <option value="">
+                          {productsLoading ? 'Loading products...' : 'Select a product'}
+                        </option>
+                        {!productsLoading && productOptions.map((p) => (
+                          <option key={p._id || p.id} value={p.name}>
                             {p.name}
                           </option>
                         ))}
@@ -468,6 +566,29 @@ export default function ContactPage() {
                     {errors.product && (
                       <p className="mt-1 text-xs text-red-500">{errors.product}</p>
                     )}
+                  </div>
+
+                  {/* Request Type */}
+                  <div className="sm:col-span-2">
+                    <label htmlFor="requestType" className="block text-sm font-medium text-gray-700 mb-1.5">
+                      What do you need?
+                    </label>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                      {REQUEST_TYPES.map((type) => (
+                        <button
+                          key={type.value}
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, requestType: type.value }))}
+                          className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors ${
+                            formData.requestType === type.value
+                              ? 'bg-green-700 border-green-700 text-white'
+                              : 'bg-white border-gray-200 text-gray-600 hover:border-green-300 hover:text-green-700'
+                          }`}
+                        >
+                          {type.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Message - Full width */}
@@ -552,34 +673,33 @@ export default function ContactPage() {
               </form>
             </div>
 
-            {/* Map Side */}
+            {/* Map Side — replaced by dedicated map section above */}
             <div className="lg:w-2/5 mt-10 lg:mt-0">
               <div className="sticky top-24">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">Our Location</h3>
-                <Card className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                  {/* Map Placeholder */}
-                  <div className="bg-gradient-to-br from-gray-50 to-gray-100 h-64 flex items-center justify-center">
-                    <div className="text-center p-6">
-                      <div className="w-16 h-16 mx-auto rounded-xl bg-green-100 flex items-center justify-center mb-3">
-                        <svg className="w-8 h-8 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                      </div>
-                      <p className="text-gray-500 text-sm font-medium">Map Integration</p>
-                      <p className="text-gray-400 text-xs mt-1">Interactive map coming soon</p>
-                    </div>
-                  </div>
-                  <div className="p-5 border-t border-gray-100">
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      {contact.address}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Quick Contact</h3>
+                  <div className="space-y-3 text-sm text-gray-600">
+                    <p className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                      <a href={`mailto:${contact.email}`} className="hover:text-green-700 transition-colors">{contact.email}</a>
                     </p>
-                    <div className="mt-3 flex items-center gap-2 text-sm text-green-600">
-                      <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                      Open during business hours
-                    </div>
+                    <p className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      <a href={`tel:${contact.phone}`} className="hover:text-green-700 transition-colors">{contact.phone}</a>
+                    </p>
+                    <p className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
+                      </svg>
+                      <a href={generateWhatsAppUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="hover:text-green-700 transition-colors">Chat on WhatsApp</a>
+                    </p>
                   </div>
-                </Card>
+                  <p className="mt-4 text-xs text-gray-400">Typical response: within 24 hours</p>
+                </div>
               </div>
             </div>
           </div>
@@ -631,7 +751,7 @@ export default function ContactPage() {
           </p>
           <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
             <a
-              href={`https://wa.me/${contact.whatsapp}`}
+              href={generateWhatsAppUrl(contact.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-green-500 hover:bg-green-400 text-white font-bold px-8 py-3.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl text-base"

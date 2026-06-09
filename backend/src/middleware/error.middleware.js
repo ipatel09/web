@@ -1,3 +1,5 @@
+import logger from '../utils/logger.js';
+
 const errorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
@@ -36,7 +38,7 @@ const errorHandler = (err, req, res, next) => {
 
   const code = errorCodes[statusCode] || 'SERVER_ERROR';
 
-  console.error(`[${statusCode}] ${message}`, err.stack || '');
+  logger.error(`[${statusCode}] ${message}`, { stack: err.stack, details });
 
   res.status(statusCode).json({
     success: false,

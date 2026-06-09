@@ -24,6 +24,8 @@ const CATEGORY_FILTERS = [
   { label: 'Herbs', value: 'Herbs' },
 ];
 
+const FORM_FILTERS = ['All Forms', 'Flakes', 'Granules', 'Powder', 'Minced', 'Kibbled'];
+
 const WHY_PRODUCTS = [
   {
     icon: '⭐',
@@ -56,6 +58,10 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState('');
+  const [activeFormFilter, setActiveFormFilter] = useState('All Forms');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [featuredOnly, setFeaturedOnly] = useState(false);
+  const [sortBy, setSortBy] = useState('default');
 
   // Read initial category from URL query params
   useEffect(() => {
@@ -63,9 +69,7 @@ export default function ProductsPage() {
     if (categorySlug && SLUG_TO_CATEGORY[categorySlug]) {
       setActiveFilter(SLUG_TO_CATEGORY[categorySlug]);
     }
-  }, []); // Run only on mount
-
-  // Fetch products from API
+  }, []); // Run only on mount    // Fetch products from API
   useEffect(() => {
     let cancelled = false;
     const fetchProducts = async () => {
@@ -86,9 +90,36 @@ export default function ProductsPage() {
     return () => { cancelled = true; };
   }, []);
 
-  const filteredProducts = activeFilter
-    ? allProducts.filter((p) => p.category === activeFilter)
-    : allProducts;
+  const filteredProducts = allProducts.filter((product) => {
+    const matchesCategory = activeFilter ? product.category === activeFilter : true;
+    const text = [
+      product.name,
+      product.category,
+      product.shortDescription,
+      product.description,
+      product.packaging,
+      ...(product.applications || []),
+    ].join(' ').toLowerCase();
+    const matchesSearch = searchTerm.trim()
+      ? text.includes(searchTerm.trim().toLowerCase())
+      : true;
+    const matchesFeatured = featuredOnly ? product.featured : true;
+    const matchesForm = activeFormFilter === 'All Forms'
+      ? true
+      : text.includes(activeFormFilter.toLowerCase());
+
+    return matchesCategory && matchesSearch && matchesFeatured && matchesForm;
+  });
+
+  const sortedProducts = [...filteredProducts].sort((a, b) => {
+    switch (sortBy) {
+      case 'name-asc': return (a.name || '').localeCompare(b.name || '');
+      case 'name-desc': return (b.name || '').localeCompare(a.name || '');
+      case 'category': return (a.category || '').localeCompare(b.category || '');
+      case 'featured': return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+      default: return 0;
+    }
+  });
 
   const handleFilterChange = (value) => {
     setActiveFilter(value);
@@ -132,11 +163,39 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      {/* 2. Category Filter + 3. Product Grid */}
+      {/* 2. Product Finder + 3. Product Grid */}
       <section className="py-16 sm:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:p-5">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4">
+              <div>
+                <label htmlFor="productSearch" className="block text-xs font-semibold text-gray-500 uppercase tracking-widest mb-2">
+                  Product Finder
+                </label>
+                <input
+                  id="productSearch"
+                  type="search"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  placeholder="Search by product, form, packaging or application..."
+                  className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/10"
+                />
+              </div>
+              <label className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 lg:self-end cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={featuredOnly}
+                  onChange={(event) => setFeaturedOnly(event.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-green-700 focus:ring-green-600"
+                />
+                <span className="text-sm font-semibold text-gray-700">Featured only</span>
+              </label>
+            </div>
+          </div>
+
           {/* Category Filter */}
-          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-12">
+          {/* Category Filter */}
+          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-6">
             {CATEGORY_FILTERS.map((cat) => (
               <button
                 key={cat.value}
@@ -152,10 +211,27 @@ export default function ProductsPage() {
             ))}
           </div>
 
+          {/* Form/Type Filter */}
+          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-8">
+            {FORM_FILTERS.map((form) => (
+              <button
+                key={form}
+                onClick={() => setActiveFormFilter(form)}
+                className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 border ${
+                  activeFormFilter === form
+                    ? 'bg-amber-500 border-amber-500 text-gray-900 shadow-sm'
+                    : 'bg-white border-gray-200 text-gray-600 hover:border-amber-400 hover:text-amber-700'
+                }`}
+              >
+                {form}
+              </button>
+            ))}
+          </div>
+
           {/* Loading */}
           {loading && (
             <div className="flex justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
             </div>
           )}
 
@@ -172,16 +248,33 @@ export default function ProductsPage() {
             </div>
           )}
 
-          {/* Results count */}
+          {/* Results count + Sort */}
           {!loading && !error && (
-            <p className="text-sm text-gray-500 mb-6 text-center">
-              Showing {filteredProducts.length} of {allProducts.length} products
-            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
+              <p className="text-sm text-gray-500">
+                Showing {filteredProducts.length} of {allProducts.length} products
+              </p>
+              <div className="flex items-center gap-2">
+                <label htmlFor="sortBy" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sort</label>
+                <select
+                  id="sortBy"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/10"
+                >
+                  <option value="default">Default</option>
+                  <option value="name-asc">Name (A-Z)</option>
+                  <option value="name-desc">Name (Z-A)</option>
+                  <option value="category">Category</option>
+                  <option value="featured">Featured First</option>
+                </select>
+              </div>
+            </div>
           )}
 
           {/* Product Grid */}
           {!loading && !error && (
-            <ProductGrid products={filteredProducts} />
+            <ProductGrid products={sortedProducts} />
           )}
         </div>
       </section>
