@@ -15,9 +15,10 @@ import {
 
 const GEO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
 
-const GREEN = '#1a4731';
+const INDIA_GREEN = '#0b4b2e';
+const ORANGE = '#f58220';
+const ROUTE_COLOR = '#9aa38f';
 const GOLD = '#d4a843';
-const GREEN_LIGHT = '#2d6a4f';
 
 // Origin — Mahuva, Gujarat, India
 const SOURCE = {
@@ -148,13 +149,6 @@ function CountryTooltip({ data, visible, x, y }) {
 
 const glowFilter = (
   <defs>
-    <filter id="route-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
     <filter id="india-glow" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
       <feMerge>
@@ -168,64 +162,156 @@ const glowFilter = (
 function MapRoutes({ destinations }) {
   const { projection } = useMapContext();
   const [routes, setRoutes] = useState([]);
+  const [particles, setParticles] = useState([]);
+  const pathCache = useRef({});
+  const animRef = useRef(null);
 
+  // ── Compute projected routes from current destinations ──
   useEffect(() => {
     if (!projection) return;
     const start = projection(SOURCE.coords);
     const computed = destinations.map((d) => {
       const end = projection(d.coords);
-      const pathStr = getCurvedPath(start, end);
-      return { ...d, path: pathStr };
+      return { ...d, path: getCurvedPath(start, end) };
     });
     setRoutes(computed);
   }, [projection, destinations]);
 
+  // ── Initialize particles & start requestAnimationFrame loop ──
+  useEffect(() => {
+    if (routes.length === 0) return;
+
+    // Flush stale path cache from previous route set
+    pathCache.current = {};
+
+    // Seed 1–3 particles per route at random starting positions
+    const initial = [];
+    routes.forEach((route, idx) => {
+      const count = 1 + Math.floor(Math.random() * 3); // 1, 2, or 3
+      for (let i = 0; i < count; i++) {
+        initial.push({
+          id: `${route.country}-${i}`,
+          routeIdx: idx,
+          progress: Math.random(),
+          duration: 3000 + Math.random() * 7000, // 3–10s
+          maxOpacity: 0.5 + Math.random() * 0.5,  // 0.5–1.0
+          speedMod: 0.8 + Math.random() * 0.5,     // 0.8–1.3
+          delayRemaining: 0,                        // 0 = moving, >0 = resting at destination
+        });
+      }
+    });
+    setParticles(initial);
+
+    // Animation loop — advances particle progress each frame
+    let lastTime = performance.now();
+    const tick = (now) => {
+      const delta = Math.min(now - lastTime, 100); // Cap to avoid jumps
+      lastTime = now;
+
+      setParticles((prev) =>
+        prev.map((p) => {
+          // Particle resting at destination — count down the delay
+          if (p.delayRemaining > 0) {
+            const nextDelay = p.delayRemaining - delta;
+            return nextDelay <= 0
+              ? {
+                  ...p,
+                  progress: 0,
+                  delayRemaining: 0,
+                  duration: 3000 + Math.random() * 7000,
+                  maxOpacity: 0.5 + Math.random() * 0.5,
+                  speedMod: 0.8 + Math.random() * 0.5,
+                }
+              : { ...p, delayRemaining: nextDelay };
+          }
+
+          // Particle in transit — advance along the path
+          let progress = p.progress + (delta / p.duration) * p.speedMod;
+
+          // Arrived at destination — enter rest period before respawn
+          if (progress >= 1) {
+            return {
+              ...p,
+              progress: 1,
+              delayRemaining: Math.random() * 5000, // 0–5s delay variation
+            };
+          }
+
+          return { ...p, progress };
+        }),
+      );
+
+      animRef.current = requestAnimationFrame(tick);
+    };
+
+    animRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animRef.current);
+  }, [routes]);
+
+  // ── Resolve a (x, y) position on an SVG path at a given progress ──
+  function getPointOnPath(pathStr, progress) {
+    if (!pathCache.current[pathStr]) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      el.setAttribute('d', pathStr);
+      pathCache.current[pathStr] = el;
+    }
+    try {
+      const pathEl = pathCache.current[pathStr];
+      const len = pathEl.getTotalLength();
+      const pt = pathEl.getPointAtLength(progress * len);
+      return { x: pt.x, y: pt.y };
+    } catch {
+      return { x: 0, y: 0 };
+    }
+  }
+
   return (
     <>
       {glowFilter}
-      {routes.map((r) => (
-        <g key={r.country}>
-          {/* Glow layer */}
-          {/* <path
-            d={r.path}
-            stroke={GOLD}
-            strokeWidth={7}
-            fill="none"
-            opacity={0.25}
-            filter="url(#route-glow)"
-            strokeLinecap="round"
-          /> */}
-          {/* Main route line */}
-          {/* <path
-            d={r.path}
-            stroke={GREEN_LIGHT}
-            strokeWidth={1.5}
-            fill="none"
-            opacity={0.75}
-            strokeLinecap="round"
-          /> */}
-          {/* Gold accent line on top */}
-          <path
-            d={r.path}
-            stroke={GOLD}
-            strokeWidth={1}
-            fill="none"
-            opacity={0.5}
-            strokeLinecap="round"
-          />
-          {/* Animated particles — 3 per route, staggered — keep unchanged */}
-          {[0, 0.35, 0.7].map((offset) => (
-            <circle key={`${r.country}-dot-${offset}`} r={2.5} fill={GREEN_LIGHT} opacity={0.8}>
-              <animateMotion
-                dur="5s"
-                repeatCount="indefinite"
-                path={r.path}
-                begin={`-${offset * 5}s`}
-              />
-            </circle>
-          ))}
-        </g>
-      ))}
+      {routes.map((r, routeIdx) => {
+        const routeParticles = particles.filter((p) => p.routeIdx === routeIdx);
+        return (
+          <g key={r.country}>
+            {/* Dashed trade route line */}
+            <path
+              d={r.path}
+              stroke={ROUTE_COLOR}
+              strokeWidth={1}
+              fill="none"
+              opacity={0.55}
+              strokeDasharray="4 4"
+              strokeLinecap="round"
+            />
+
+            {/* Animated particles — JS-driven for per-loop randomization */}
+            {routeParticles.map((p) => {
+              // Skip rendering while particle rests at destination (delay period)
+              if (p.delayRemaining > 0) return null;
+
+              const pos = getPointOnPath(r.path, p.progress);
+              // Slight ease-in / ease-out at start and end
+              let opacity = p.maxOpacity;
+              if (p.progress < 0.15) {
+                opacity *= p.progress / 0.15;
+              } else if (p.progress > 0.85) {
+                opacity *= (1 - p.progress) / 0.15;
+              }
+              return (
+                <circle
+                  key={p.id}
+                  cx={pos.x}
+                  cy={pos.y}
+                  r={2.5}
+                  fill={ORANGE}
+                  stroke="#fff"
+                  strokeWidth={0.8}
+                  opacity={opacity}
+                />
+              );
+            })}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -246,12 +332,12 @@ function MapInner({ destinations, onMarkerEnter, onMarkerLeave, onMarkerClick, s
               <Geography
                 key={geo.rsmKey}
                 geography={geo}
-                fill={isIndia ? GREEN : '#f8f8f8'}
-                stroke={isIndia ? GREEN_LIGHT : '#d4cec6'}
-                strokeWidth={isIndia ? 1.5 : 0.4}
+                fill={isIndia ? INDIA_GREEN : '#f7f7f4'}
+                stroke={isIndia ? INDIA_GREEN : '#d9d9d4'}
+                strokeWidth={0.5}
                 style={{
                   default: { outline: 'none' },
-                  hover: { outline: 'none', fill: isIndia ? GREEN : '#d6d0c8' },
+                  hover: { outline: 'none', fill: isIndia ? INDIA_GREEN : '#efefea' },
                   pressed: { outline: 'none' },
                 }}
               />
@@ -276,21 +362,21 @@ function MapInner({ destinations, onMarkerEnter, onMarkerLeave, onMarkerClick, s
           >
             <motion.circle
               r={selectedCountry?.country === d.country ? 6 : 4}
-              fill={selectedCountry?.country === d.country ? GREEN : GREEN_LIGHT}
+              fill={ORANGE}
               stroke="#fff"
-              strokeWidth={selectedCountry?.country === d.country ? 2 : 1}
-              opacity={0.9}
+              strokeWidth={selectedCountry?.country === d.country ? 2 : 1.5}
+              opacity={0.95}
               initial={{ opacity: 0, r: 0 }}
-              animate={{ opacity: 0.9, r: selectedCountry?.country === d.country ? 6 : 4 }}
+              animate={{ opacity: 0.95, r: selectedCountry?.country === d.country ? 6 : 4 }}
               exit={{ opacity: 0, r: 0 }}
               transition={{ duration: 0.3 }}
             />
             <motion.circle
               r={selectedCountry?.country === d.country ? 10 : 7}
-              fill={selectedCountry?.country === d.country ? GREEN : GREEN_LIGHT}
-              opacity={selectedCountry?.country === d.country ? 0.25 : 0.12}
+              fill={ORANGE}
+              opacity={selectedCountry?.country === d.country ? 0.3 : 0.15}
               initial={{ opacity: 0, r: 0 }}
-              animate={{ opacity: selectedCountry?.country === d.country ? 0.25 : 0.12, r: selectedCountry?.country === d.country ? 10 : 7 }}
+              animate={{ opacity: selectedCountry?.country === d.country ? 0.3 : 0.15, r: selectedCountry?.country === d.country ? 10 : 7 }}
               exit={{ opacity: 0, r: 0 }}
               transition={{ duration: 0.3 }}
             />
@@ -310,7 +396,7 @@ function MapInner({ destinations, onMarkerEnter, onMarkerLeave, onMarkerClick, s
         {/* Glow ring */}
         <circle r={10} fill="none" stroke={GOLD} strokeWidth={2} opacity={0.25} filter="url(#india-glow)" />
         {/* Main dot */}
-        <circle r={7} fill={GREEN} stroke={GOLD} strokeWidth={2.5} />
+        <circle r={7} fill={INDIA_GREEN} stroke={GOLD} strokeWidth={2.5} />
         {/* Inner dot */}
         <circle r={3} fill={GOLD} opacity={0.9} />
       </Marker>
@@ -484,7 +570,7 @@ export default function GlobalReachMap() {
   }, []);
 
   return (
-    <section className="relative py-16 sm:py-20 bg-[#f5f2ee] overflow-hidden">
+    <section className="relative py-16 sm:py-20 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ── Header ── */}
         <motion.div
@@ -522,7 +608,7 @@ export default function GlobalReachMap() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="lg:flex-1 bg-[#fcfbf8] rounded-2xl border border-[#ece7de] overflow-hidden shadow-sm relative"
+              className="lg:flex-1 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm relative"
               ref={mapContainerRef}
             >
               {/* Product filter tabs */}
@@ -556,7 +642,7 @@ export default function GlobalReachMap() {
                 <ComposableMap
                   projection="geoMercator"
                   projectionConfig={{ scale: 120, center: [20, 20] }}
-                  style={{ width: '100%', height: 'auto', backgroundColor: '#fcfbf8' }}
+                  style={{ width: '100%', height: 'auto', backgroundColor: '#ffffff' }}
                   height={380}
                   
                 >
@@ -575,7 +661,7 @@ export default function GlobalReachMap() {
               {/* Legend */}
               <div className="flex flex-wrap items-center gap-4 px-5 py-3 border-t border-gray-100 text-xs text-gray-500">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#1a4731] inline-block" />
+                  <span className="w-3 h-3 rounded-full bg-[#f58220] inline-block" />
                   Export destination
                 </span>
                 <span className="flex items-center gap-1.5">
@@ -583,7 +669,7 @@ export default function GlobalReachMap() {
                   India (origin)
                 </span>
                 <span className="flex items-center gap-1.5 text-gray-400">
-                  <svg className="w-3 h-3 animate-pulse" viewBox="0 0 24 24" fill="#1a4731">
+                  <svg className="w-3 h-3 animate-pulse" viewBox="0 0 24 24" fill="#f58220">
                     <circle cx="12" cy="12" r="4" />
                   </svg>
                   Hover for details
