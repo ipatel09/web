@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 
@@ -9,7 +10,7 @@ const SOCIAL_LINKS = {
   whatsapp:  null, // handled via settings.whatsapp
 };
 
-export default function Footer() {
+export default memo(function Footer() {
   const { settings } = useSiteSettings();
   const companyName = settings?.companyName || 'MKG International Inc.';
 
@@ -63,7 +64,7 @@ export default function Footer() {
           <div>
             <h3 className="font-display font-semibold text-sm text-amber-400 uppercase tracking-widest mb-4">Quick Links</h3>
             <ul className="space-y-2.5 text-sm">
-              {[['/', 'Home'], ['/about', 'About Us'], ['/products', 'Products'], ['/contact', 'Contact']].map(([to, label]) => (
+              {[['/', 'Home'], ['/about', 'About Us'], ['/products', 'Products'], ['/resources', 'Resources'], ['/contact', 'Contact']].map(([to, label]) => (
                 <li key={to}>
                   <Link to={to} className="text-green-200/60 hover:text-white transition-colors flex items-center gap-1.5 group">
                     <svg className="w-3 h-3 text-green-700 group-hover:text-amber-400 transition-colors flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -132,4 +133,4 @@ export default function Footer() {
       </div>
     </footer>
   );
-}
+});

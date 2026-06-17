@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
 import GlobalReachMap from '../../components/shared/GlobalReachMap';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -36,6 +37,11 @@ export default function AboutPage() {
   usePageTitle('About Us');
   return (
     <div>
+      <SEOHead
+        title="About Us"
+        description="Learn about MKG International — a trusted agricultural export company delivering premium dehydrated onion and garlic products to global buyers."
+        path="/about"
+      />
       {/* 1. Hero Banner */}
       <section className="relative bg-green-950 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.06]"

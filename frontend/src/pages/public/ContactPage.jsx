@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { inquiriesService } from '../../services/inquiries.service';
 import { productsService } from '../../services/products.service';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
 import Textarea from '../../components/ui/Textarea';
@@ -63,12 +64,57 @@ const WHY_CONTACT = [
 ];
 
 const REQUEST_TYPES = [
-  { value: 'quote', label: 'Request Quote' },
-  { value: 'sample', label: 'Request Sample' },
-  { value: 'specifications', label: 'Request Specifications' },
-  { value: 'documents', label: 'Request Documents' },
-  { value: 'sales', label: 'Contact Sales' },
+  {
+    value: 'quote',
+    label: 'Request Quote',
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ),
+    description: 'Receive pricing and packaging details.',
+  },
+  {
+    value: 'sample',
+    label: 'Request Sample',
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+    ),
+    description: 'Request product samples for evaluation.',
+  },
+  {
+    value: 'documents',
+    label: 'Request Documents',
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+      </svg>
+    ),
+    description: 'Request COA, specifications, and export documents.',
+  },
+  {
+    value: 'sales',
+    label: 'Contact Sales',
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 15a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h1a2 2 0 012 2v3z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 15a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H5a2 2 0 00-2 2v3z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 15v2.82a4 4 0 004 4h2" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 11V6a5 5 0 00-10 0v5" />
+      </svg>
+    ),
+    description: 'Speak with our team regarding requirements.',
+  },
 ];
+
+const DEFAULT_MESSAGES = {
+  quote: 'I would like to request pricing and packaging details.',
+  sample: 'I would like to request product samples for evaluation.',
+  documents: 'Please share specifications, COA, and relevant export documents.',
+  sales: 'I would like to discuss my requirements with your sales team.',
+};
 
 // ─── ContactPage ─────────────────────────────────────────────
 
@@ -85,6 +131,14 @@ export default function ContactPage() {
     whatsapp: settings?.whatsapp || MOCK_CONTACT_INFO.whatsapp,
   };
 
+  // Derive initial request type from URL params (with backward compat for 'specifications')
+  const initialRequestType = (() => {
+    const param = searchParams.get('request') || searchParams.get('type');
+    if (param === 'specifications') return 'documents';
+    if (param && REQUEST_TYPES.some((t) => t.value === param)) return param;
+    return 'quote';
+  })();
+
   // Form state
   const [formData, setFormData] = useState({
     contactName: '',
@@ -94,8 +148,8 @@ export default function ContactPage() {
     phone: '',
     product: '',
     quantity: '',
-    requestType: searchParams.get('request') || searchParams.get('type') || 'quote',
-    message: '',
+    requestType: initialRequestType,
+    message: DEFAULT_MESSAGES[initialRequestType] || '',
   });
 
   // Form errors
@@ -124,13 +178,27 @@ export default function ContactPage() {
   const productOptions = [...(apiProducts.length > 0 ? apiProducts : fallbackProducts)]
     .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
+  // Auto-fill default message based on request type
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      message: DEFAULT_MESSAGES[prev.requestType] || prev.message,
+    }));
+  }, [formData.requestType]);
+
   // Pre-fill product name from URL query param
   useEffect(() => {
     const productSlug = searchParams.get('product');
-    const requestType = searchParams.get('request') || searchParams.get('type');
+    const rawRequestType = searchParams.get('request') || searchParams.get('type');
+    // Map legacy 'specifications' param to 'documents'
+    const requestType = rawRequestType === 'specifications' ? 'documents' : rawRequestType;
 
     if (requestType && REQUEST_TYPES.some((type) => type.value === requestType)) {
-      setFormData((prev) => ({ ...prev, requestType }));
+      setFormData((prev) => ({
+        ...prev,
+        requestType,
+        message: DEFAULT_MESSAGES[requestType] || prev.message,
+      }));
     }
 
     if (productSlug) {
@@ -219,6 +287,11 @@ export default function ContactPage() {
 
   return (
     <div>
+      <SEOHead
+        title="Contact Us"
+        description="Get in touch with MKG International's export team for product inquiries, pricing, and bulk order requirements for dehydrated onion and garlic."
+        path="/contact"
+      />
       {/* ================================================================ */}
       {/* 1. Hero Banner                                                    */}
       {/* ================================================================ */}
@@ -568,26 +641,55 @@ export default function ContactPage() {
                     )}
                   </div>
 
-                  {/* Request Type */}
+                  {/* Request Type — Premium 4-Card Selector */}
                   <div className="sm:col-span-2">
-                    <label htmlFor="requestType" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    <label className="block text-sm font-medium text-gray-700 mb-3">
                       What do you need?
                     </label>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                      {REQUEST_TYPES.map((type) => (
-                        <button
-                          key={type.value}
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, requestType: type.value }))}
-                          className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors ${
-                            formData.requestType === type.value
-                              ? 'bg-green-700 border-green-700 text-white'
-                              : 'bg-white border-gray-200 text-gray-600 hover:border-green-300 hover:text-green-700'
-                          }`}
-                        >
-                          {type.label}
-                        </button>
-                      ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                      {REQUEST_TYPES.map((type) => {
+                        const isSelected = formData.requestType === type.value;
+                        return (
+                          <button
+                            key={type.value}
+                            type="button"
+                            onClick={() => setFormData((prev) => ({ ...prev, requestType: type.value }))}
+                            className={`relative text-left w-full rounded-xl border p-4 transition-all duration-200 group ${
+                              isSelected
+                                ? 'bg-green-700 border-green-700 shadow-md shadow-green-200/50'
+                                : 'bg-white border-gray-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:border-green-300'
+                            }`}
+                          >
+                            {/* Gold accent bar — visible on hover and selected */}
+                            <div className={`absolute top-0 left-3 right-3 h-0.5 rounded-full transition-opacity duration-200 ${
+                              isSelected ? 'opacity-100 bg-amber-400/60' : 'opacity-0 group-hover:opacity-100 bg-amber-400/40'
+                            }`} />
+
+                            <div className="flex items-center gap-3">
+                              {/* Icon circle */}
+                              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                                isSelected
+                                  ? 'bg-green-600 text-white'
+                                  : 'bg-green-50 text-green-700 group-hover:bg-green-100'
+                              }`}>
+                                {type.icon}
+                              </div>
+                              <div className="min-w-0">
+                                <div className={`text-sm font-bold transition-colors duration-200 ${
+                                  isSelected ? 'text-white' : 'text-gray-900'
+                                }`}>
+                                  {type.label}
+                                </div>
+                                <div className={`text-xs mt-0.5 leading-relaxed transition-colors duration-200 ${
+                                  isSelected ? 'text-green-100' : 'text-gray-500'
+                                }`}>
+                                  {type.description}
+                                </div>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 

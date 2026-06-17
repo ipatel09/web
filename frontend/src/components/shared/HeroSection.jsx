@@ -83,6 +83,8 @@ export default function HeroSection({
             src="/products/white-onion-granules-1.jpg"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
           />
         )}
 

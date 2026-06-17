@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
 import { usePageTitle } from '../../hooks/usePageTitle';
 
@@ -102,6 +103,11 @@ export default function TermsPage() {
   usePageTitle('Terms & Conditions');
   return (
     <div>
+      <SEOHead
+        title="Terms & Conditions"
+        description="MKG International's terms and conditions for website use and export trade relationships."
+        path="/terms"
+      />
       {/* 1. Hero Banner */}
       <section className="relative bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />

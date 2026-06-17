@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import SEOHead from '../../components/shared/SEOHead';
 import ProductCard from '../../components/shared/ProductCard';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
@@ -108,8 +109,39 @@ export default function ProductDetailPage() {
   // Product content (product is guaranteed non-null here)
   if (!product) return null;
 
+  // ── Product Schema + Breadcrumb Schema ──
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.shortDescription || product.description,
+    category: product.category,
+    image: product.images?.[0] ? `https://mkginternationalinc.com${product.images[0]}` : 'https://mkginternationalinc.com/og-image.jpg',
+    brand: {
+      '@type': 'Brand',
+      name: 'MKG International',
+    },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://mkginternationalinc.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: 'https://mkginternationalinc.com/products' },
+      { '@type': 'ListItem', position: 3, name: product.name },
+    ],
+  };
+
   return (
     <div>
+      <SEOHead
+        title={product.name}
+        description={product.shortDescription || `${product.name} — premium quality dehydrated product from MKG International.`}
+        path={`/products/${product.slug}`}
+        jsonLd={[productSchema, breadcrumbSchema]}
+      />
+
       {/* 1. Breadcrumb */}
       <section className="bg-gray-50 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -182,7 +214,7 @@ export default function ProductDetailPage() {
                   Request Sample
                 </Link>
                 <Link
-                  to={`/contact?product=${product.slug}&request=specifications`}
+                  to={`/contact?product=${product.slug}&request=documents`}
                   className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border border-gray-300 hover:border-amber-400 text-gray-800 hover:text-amber-700 font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
                 >
                   Request Specifications
@@ -262,7 +294,7 @@ export default function ProductDetailPage() {
             ))}
           </div>
           <Link
-            to={`/contact?product=${product.slug}&type=documents`}
+            to={`/contact?product=${product.slug}&request=documents`}
             className="mt-8 inline-flex items-center gap-2 bg-green-950 hover:bg-green-800 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
           >
             Request Specifications
@@ -367,7 +399,7 @@ export default function ProductDetailPage() {
               Request Sample
             </Link>
             <Link
-              to={`/contact?product=${product.slug}&request=specifications`}
+              to={`/contact?product=${product.slug}&request=documents`}
               className="inline-flex items-center justify-center gap-2 w-full sm:w-auto border-2 border-white/20 hover:border-white/40 text-white font-semibold px-8 py-3.5 rounded-lg transition-all duration-200 text-base"
             >
               Request Specifications

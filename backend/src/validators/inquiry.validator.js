@@ -7,6 +7,10 @@ export const createInquirySchema = {
       pattern: EMAIL_REGEX,
       message: 'Invalid email format',
     },
+    requestType: {
+      allowedValues: ['quote', 'sample', 'documents', 'sales'],
+      message: 'Request type must be one of: quote, sample, documents, sales',
+    },
   },
 };
 

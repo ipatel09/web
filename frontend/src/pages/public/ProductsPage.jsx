@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { SlidersHorizontal, X } from 'lucide-react';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
+import SEOHead from '../../components/shared/SEOHead';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -24,7 +27,7 @@ const CATEGORY_FILTERS = [
   { label: 'Herbs', value: 'Herbs' },
 ];
 
-const FORM_FILTERS = ['All Forms', 'Flakes', 'Granules', 'Powder', 'Minced', 'Kibbled'];
+const FORM_FILTERS = ['All Forms', 'Flakes', 'Granules', 'Powder', 'Kibbled', 'Minced', 'Chopped'];
 
 const WHY_PRODUCTS = [
   {
@@ -61,7 +64,15 @@ export default function ProductsPage() {
   const [activeFormFilter, setActiveFormFilter] = useState('All Forms');
   const [searchTerm, setSearchTerm] = useState('');
   const [featuredOnly, setFeaturedOnly] = useState(false);
-  const [sortBy, setSortBy] = useState('default');
+  const [sortBy, setSortBy] = useState('name-asc');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // Debounce search term for animation key (prevent re-animation on every keystroke)
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Read initial category from URL query params
   useEffect(() => {
@@ -116,7 +127,6 @@ export default function ProductsPage() {
       case 'name-asc': return (a.name || '').localeCompare(b.name || '');
       case 'name-desc': return (b.name || '').localeCompare(a.name || '');
       case 'category': return (a.category || '').localeCompare(b.category || '');
-      case 'featured': return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
       default: return 0;
     }
   });
@@ -137,6 +147,11 @@ export default function ProductsPage() {
 
   return (
     <div>
+      <SEOHead
+        title="Products"
+        description="Explore premium dehydrated onion and garlic products from MKG International — flakes, granules, powder, and more for global buyers."
+        path="/products"
+      />
       {/* 1. Hero Banner */}
       <section className="relative bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 overflow-hidden">
         <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: 'radial-gradient(circle at 25px 25px, white 1px, transparent 0)', backgroundSize: '50px 50px' }} />
@@ -177,11 +192,11 @@ export default function ProductsPage() {
                   type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  placeholder="Search by product, form, packaging or application..."
+                  placeholder="Search products..."
                   className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/10"
                 />
               </div>
-              <label className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 lg:self-end cursor-pointer">
+              <label className="hidden sm:flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 lg:self-end cursor-pointer">
                 <input
                   type="checkbox"
                   checked={featuredOnly}
@@ -193,9 +208,8 @@ export default function ProductsPage() {
             </div>
           </div>
 
-          {/* Category Filter */}
-          {/* Category Filter */}
-          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-6">
+          {/* Category Filter (hidden on mobile — moved to drawer) */}
+          <div className="hidden sm:flex flex-wrap gap-2 sm:gap-3 justify-center mb-6">
             {CATEGORY_FILTERS.map((cat) => (
               <button
                 key={cat.value}
@@ -212,7 +226,8 @@ export default function ProductsPage() {
           </div>
 
           {/* Form/Type Filter */}
-          <div className="flex flex-wrap gap-2 sm:gap-3 justify-center mb-8">
+          {/* Desktop form filters (hidden on mobile — moved to drawer) */}
+          <div className="hidden sm:flex flex-wrap gap-2 sm:gap-3 justify-center mb-8">
             {FORM_FILTERS.map((form) => (
               <button
                 key={form}
@@ -248,34 +263,155 @@ export default function ProductsPage() {
             </div>
           )}
 
-          {/* Results count + Sort */}
+          {/* Results count + Sort + Mobile filter toggle */}
           {!loading && !error && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
               <p className="text-sm text-gray-500">
-                Showing {filteredProducts.length} of {allProducts.length} products
+                {filteredProducts.length === 0
+                  ? 'No products match your filters'
+                  : featuredOnly
+                    ? `Showing ${filteredProducts.length} featured product${filteredProducts.length === 1 ? '' : 's'}${filteredProducts.length < allProducts.length ? ` (${allProducts.length} total)` : ''}`
+                    : `Showing ${filteredProducts.length} of ${allProducts.length} products`}
               </p>
-              <div className="flex items-center gap-2">
-                <label htmlFor="sortBy" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sort</label>
-                <select
-                  id="sortBy"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/10"
+              <div className="flex items-center gap-3">
+                {/* Mobile filter toggle button */}
+                <button
+                  onClick={() => setMobileFiltersOpen(true)}
+                  className="sm:hidden inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:border-gray-300 transition-colors"
                 >
-                  <option value="default">Default</option>
-                  <option value="name-asc">Name (A-Z)</option>
-                  <option value="name-desc">Name (Z-A)</option>
-                  <option value="category">Category</option>
-                  <option value="featured">Featured First</option>
-                </select>
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  Filters
+                </button>
+                {/* Sort */}
+                <div className="flex items-center gap-2">
+                  <label htmlFor="sortBy" className="text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:inline">Sort</label>
+                  <select
+                    id="sortBy"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-700 outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/10"
+                  >
+                    <option value="name-asc">Name (A-Z)</option>
+                    <option value="name-desc">Name (Z-A)</option>
+                    <option value="category">Category</option>
+                    <option value="newest">Newest</option>
+                  </select>
+                </div>
               </div>
             </div>
           )}
 
           {/* Product Grid */}
           {!loading && !error && (
-            <ProductGrid products={sortedProducts} />
+            <motion.div
+              key={`${activeFilter}-${activeFormFilter}-${debouncedSearch}-${featuredOnly}-${sortBy}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ProductGrid products={sortedProducts} />
+            </motion.div>
           )}
+
+          {/* ── Mobile Filter Drawer ── */}
+          <AnimatePresence>
+            {mobileFiltersOpen && (
+              <>
+                {/* Backdrop */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm sm:hidden"
+                  onClick={() => setMobileFiltersOpen(false)}
+                />
+                {/* Drawer */}
+                <motion.div
+                  initial={{ x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={{ x: '100%' }}
+                  transition={{ type: 'spring', damping: 25, stiffness: 250 }}
+                  className="fixed top-0 right-0 bottom-0 z-50 w-80 bg-white shadow-2xl sm:hidden overflow-y-auto"
+                >
+                  {/* Drawer header */}
+                  <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                    <span className="text-xs font-bold text-gray-800 uppercase tracking-widest">Filters</span>
+                    <button
+                      onClick={() => setMobileFiltersOpen(false)}
+                      className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+                    >
+                      <X className="w-4 h-4 text-gray-600" />
+                    </button>
+                  </div>
+
+                  <div className="px-5 py-4 space-y-6">
+                    {/* Category filter */}
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Category</p>
+                      <div className="flex flex-wrap gap-2">
+                        {CATEGORY_FILTERS.map((cat) => (
+                          <button
+                            key={cat.value}
+                            onClick={() => { handleFilterChange(cat.value); }}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+                              activeFilter === cat.value
+                                ? 'bg-green-700 text-white shadow-sm'
+                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
+                          >
+                            {cat.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Product form filter */}
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Form</p>
+                      <div className="flex flex-wrap gap-2">
+                        {FORM_FILTERS.map((form) => (
+                          <button
+                            key={form}
+                            onClick={() => setActiveFormFilter(form)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 border ${
+                              activeFormFilter === form
+                                ? 'bg-amber-500 border-amber-500 text-gray-900 shadow-sm'
+                                : 'bg-white border-gray-200 text-gray-600 hover:border-amber-400'
+                            }`}
+                          >
+                            {form}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Featured toggle */}
+                    <div>
+                      <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">Featured</p>
+                      <label className="flex items-center gap-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={featuredOnly}
+                          onChange={(event) => setFeaturedOnly(event.target.checked)}
+                          className="h-4 w-4 rounded border-gray-300 text-green-700 focus:ring-green-600"
+                        />
+                        <span className="text-sm font-medium text-gray-700">Featured Products Only</span>
+                      </label>
+                    </div>
+
+                    {/* Apply button */}
+                    <button
+                      onClick={() => setMobileFiltersOpen(false)}
+                      className="w-full bg-green-950 hover:bg-green-800 text-white text-sm font-semibold py-3 rounded-lg transition-colors"
+                    >
+                      Apply Filters
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 

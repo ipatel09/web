@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Link } from 'react-router-dom';
 
 // Extract product form from name (e.g. "Dehydrated Onion Flakes" → "Flakes")
@@ -9,7 +9,7 @@ const CATEGORY_EMOJIS = {
   'Dehydrated Garlic': '🧄',
 };
 
-export default function ProductCard({ product }) {
+export default memo(function ProductCard({ product }) {
   const [imgError, setImgError] = useState(false);
   const emoji = CATEGORY_EMOJIS[product?.category] || '📦';
   const isFeatured = product?.featured;
@@ -40,6 +40,7 @@ export default function ProductCard({ product }) {
               className="h-full w-full object-cover"
               onError={() => setImgError(true)}
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <span className="text-6xl group-hover:scale-110 transition-transform duration-500">{emoji}</span>
@@ -116,4 +117,4 @@ export default function ProductCard({ product }) {
       </div>
     </div>
   );
-}
+});

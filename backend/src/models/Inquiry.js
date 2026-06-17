@@ -34,6 +34,14 @@ const inquirySchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    requestType: {
+      type: String,
+      enum: {
+        values: ['quote', 'sample', 'documents', 'sales'],
+        message: '{VALUE} is not a valid request type',
+      },
+      default: 'quote',
+    },
     message: {
       type: String,
       required: [true, 'Message is required'],

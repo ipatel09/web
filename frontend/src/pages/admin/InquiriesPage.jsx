@@ -16,6 +16,20 @@ const STATUS_BADGE_MAP = {
   closed: 'default',
 };
 
+const REQUEST_TYPE_LABELS = {
+  quote: 'Quote',
+  sample: 'Sample',
+  documents: 'Documents',
+  sales: 'Sales',
+};
+
+const REQUEST_TYPE_BADGE_COLORS = {
+  quote: 'bg-amber-100 text-amber-800',
+  sample: 'bg-blue-100 text-blue-800',
+  documents: 'bg-purple-100 text-purple-800',
+  sales: 'bg-emerald-100 text-emerald-800',
+};
+
 // ─── Helpers ────────────────────────────────────────────────
 
 function formatDate(dateStr) {
@@ -210,6 +224,9 @@ export default function InquiriesPage() {
                     Company
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Request Type
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Country
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -237,6 +254,11 @@ export default function InquiriesPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                       {inquiry.companyName || '-'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${REQUEST_TYPE_BADGE_COLORS[inquiry.requestType] || 'bg-gray-100 text-gray-800'}`}>
+                        {REQUEST_TYPE_LABELS[inquiry.requestType] || inquiry.requestType || '-'}
+                      </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                       {inquiry.country || '-'}
@@ -331,6 +353,15 @@ export default function InquiriesPage() {
                 <Field label="Country" value={inquiry.country} />
                 <Field label="Email" value={inquiry.email} href={`mailto:${inquiry.email}`} />
                 <Field label="Phone" value={inquiry.phone} />
+              </Section>
+
+              {/* Request Type */}
+              <Section title="Request Type">
+                <div className="flex items-center gap-2">
+                  <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium ${REQUEST_TYPE_BADGE_COLORS[inquiry.requestType] || 'bg-gray-100 text-gray-800'}`}>
+                    {REQUEST_TYPE_LABELS[inquiry.requestType] || inquiry.requestType || '-'}
+                  </span>
+                </div>
               </Section>
 
               {/* Product Information */}

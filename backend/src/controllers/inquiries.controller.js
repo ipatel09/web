@@ -4,9 +4,14 @@ import { catchAsync } from '../utils/catchAsync.js';
 // ─── Public ─────────────────────────────────────────────────
 
 export const createInquiry = catchAsync(async (req, res) => {
-  await inquiryService.createInquiry(req.body);
+  const inquiry = await inquiryService.createInquiry(req.body);
   res.status(201).json({
     success: true,
+    data: {
+      _id: inquiry._id,
+      status: inquiry.status,
+      createdAt: inquiry.createdAt,
+    },
     message: 'Inquiry submitted successfully',
   });
 });

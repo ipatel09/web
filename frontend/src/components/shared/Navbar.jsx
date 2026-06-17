@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { generateWhatsAppUrl } from '../../utils/helpers';
@@ -14,10 +14,11 @@ const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'About Us', to: '/about' },
   { label: 'Products', to: '/products' },
+  { label: 'Resources', to: '/resources' },
   { label: 'Contact', to: '/contact' },
 ];
 
-export default function Navbar() {
+export default memo(function Navbar() {
   const { settings } = useSiteSettings();
   const companyName = settings?.companyName || 'MKG International Inc.';
   const whatsapp = settings?.whatsapp || '+919427748736';
@@ -181,4 +182,4 @@ export default function Navbar() {
       </div>
     </nav>
   );
-}
+});

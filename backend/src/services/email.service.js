@@ -16,6 +16,7 @@ function buildEmailBody(inquiry) {
     `Phone:        ${inquiry.phone || '—'}`,
     '',
     '── Request Details ──',
+    `Request Type: ${inquiry.requestType || 'quote'}`,
     `Product:      ${inquiry.product || '—'}`,
     `Quantity:     ${inquiry.quantity != null ? inquiry.quantity : '—'}`,
     '',
