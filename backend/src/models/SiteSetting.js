@@ -43,6 +43,33 @@ const siteSettingSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    heroVideo: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    companyLogo: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    ogImage: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    footerLogo: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    // Resource PDF URLs (uploaded via admin Resources Manager)
+    resourceCompanyProfile: { type: String, default: '', trim: true },
+    resourceProductSpecifications: { type: String, default: '', trim: true },
+    resourcePackagingInformation: { type: String, default: '', trim: true },
+    resourceSampleCoa: { type: String, default: '', trim: true },
+    resourceQualityGuide: { type: String, default: '', trim: true },
+    resourceExportGuide: { type: String, default: '', trim: true },
     siteTitle: {
       type: String,
       default: '',

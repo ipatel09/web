@@ -1,5 +1,6 @@
 import Product from '../models/Product.js';
 import AppError from '../utils/AppError.js';
+import { deleteUploadedFile } from '../config/multer.js';
 
 // ─── Public ─────────────────────────────────────────────────
 
@@ -58,30 +59,50 @@ export const createProduct = async (data) => {
 
 /**
  * Update an existing product by ID.
- * Returns null if not found.
+ * Cleans up orphaned image files from previous version.
  */
 export const updateProduct = async (id, data) => {
+  // Fetch existing product before updating to detect removed images
+  const existing = await Product.findById(id);
+
   const product = await Product.findByIdAndUpdate(id, data, {
     new: true,
     runValidators: true,
   });
+
   if (!product) {
     throw new AppError('Product not found', 404);
   }
+
+  // Clean up orphaned images — files that were in the old set but not in the new set
+  if (existing && Array.isArray(data.images) && Array.isArray(existing.images)) {
+    const oldImages = existing.images.filter(
+      (img) => img.startsWith('/uploads/') && !data.images.includes(img)
+    );
+    oldImages.forEach(deleteUploadedFile);
+  }
+
   return product;
 };
 
 /**
  * Soft-delete a product by setting active to false.
+ * Cleans up uploaded image files.
  */
 export const deleteProduct = async (id) => {
-  const product = await Product.findByIdAndUpdate(
-    id,
-    { active: false },
-    { new: true }
-  );
+  const product = await Product.findById(id);
   if (!product) {
     throw new AppError('Product not found', 404);
   }
+
+  // Clean up uploaded image files
+  if (Array.isArray(product.images)) {
+    product.images
+      .filter((img) => img.startsWith('/uploads/'))
+      .forEach(deleteUploadedFile);
+  }
+
+  product.active = false;
+  await product.save();
   return product;
 };

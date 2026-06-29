@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 
 // ─── Privacy Policy Sections ─────────────────────────────────
 // Structured for future migration to SiteSettings API:
@@ -71,7 +71,7 @@ const PRIVACY_SECTIONS = [
     title: '7. Contact Information',
     content: [
       'If you have any questions, concerns, or requests regarding this Privacy Policy or how we handle your personal information, please contact us through any of the following channels:',
-      'Email: info@exportercompany.com\nPhone: +31 10 555 0199\nAddress: 123 Trade Street, Business District, Rotterdam, Netherlands',
+      'Email: info@mkginternationalinc.com\nPhone: +91 9427748736\nAddress: Mahuva, Gujarat, India',
       'You have the right to request access to the personal information we hold about you, request corrections to inaccurate data, request deletion of your data where applicable, and withdraw consent for marketing communications at any time.',
     ],
   },
@@ -89,7 +89,6 @@ const PRIVACY_SECTIONS = [
 // ─── PrivacyPolicyPage ───────────────────────────────────────
 
 export default function PrivacyPolicyPage() {
-  usePageTitle('Privacy Policy');
   return (
     <div>
       <SEOHead

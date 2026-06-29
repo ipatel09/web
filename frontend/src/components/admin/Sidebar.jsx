@@ -5,6 +5,7 @@ const navItems = [
   { path: '/admin/dashboard', label: 'Dashboard' },
   { path: '/admin/products', label: 'Products' },
   { path: '/admin/inquiries', label: 'Inquiries', badge: true },
+  { path: '/admin/resources', label: 'Resources' },
   { path: '/admin/settings', label: 'Settings' },
 ];
 

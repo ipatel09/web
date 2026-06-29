@@ -25,7 +25,16 @@ export const getPublicSettings = async () => {
     heroTitle: settings.heroTitle,
     heroSubtitle: settings.heroSubtitle,
     heroImage: settings.heroImage,
+    heroVideo: settings.heroVideo,
     footerText: settings.footerText,
+    companyLogo: settings.companyLogo,
+    ogImage: settings.ogImage,
+    resourceCompanyProfile: settings.resourceCompanyProfile,
+    resourceProductSpecifications: settings.resourceProductSpecifications,
+    resourcePackagingInformation: settings.resourcePackagingInformation,
+    resourceSampleCoa: settings.resourceSampleCoa,
+    resourceQualityGuide: settings.resourceQualityGuide,
+    resourceExportGuide: settings.resourceExportGuide,
   };
 };
 

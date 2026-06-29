@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import SEOHead from '../../components/shared/SEOHead';
-import { usePageTitle } from '../../hooks/usePageTitle';
 
 export default function NotFoundPage() {
-  usePageTitle('404');
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
       <SEOHead

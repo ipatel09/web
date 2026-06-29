@@ -3,7 +3,6 @@ import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
 import GlobalReachMap from '../../components/shared/GlobalReachMap';
-import { usePageTitle } from '../../hooks/usePageTitle';
 
 const WHY_CHOOSE = [
   { icon: '✓', title: 'Quality Assurance', description: 'Every shipment undergoes rigorous quality control and lab testing to meet international standards before dispatch.' },
@@ -34,7 +33,6 @@ const QUALITY_PILLARS = [
 ];
 
 export default function AboutPage() {
-  usePageTitle('About Us');
   return (
     <div>
       <SEOHead

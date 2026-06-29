@@ -1,3 +1,5 @@
+import FileUploadField from './FileUploadField';
+
 // ─── Helpers ────────────────────────────────────────────────
 
 function Section({ title, description, children }) {
@@ -19,7 +21,7 @@ function Section({ title, description, children }) {
 function Field({ label, name, type = 'text', value, onChange, error, placeholder, disabled, as }) {
   const id = `field-${name}`;
   const sharedClasses =
-    'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed';
+    'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-700 disabled:opacity-50 disabled:cursor-not-allowed';
 
   return (
     <div>
@@ -137,12 +139,22 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           placeholder="Supplying dehydrated vegetables to global markets."
           disabled={loading}
         />
-        <Field
-          label="Hero Image URL"
-          name="heroImage"
+        <FileUploadField
+          label="Hero Background Image"
           value={settings?.heroImage || ''}
-          onChange={handleChange}
-          placeholder="https://example.com/hero.jpg"
+          onChange={(url) => handleChange({ target: { name: 'heroImage', value: url } })}
+          accept="image/*"
+          uploadHint="image"
+          maxSizeMB={5}
+          disabled={loading}
+        />
+        <FileUploadField
+          label="Hero Background Video (MP4/WebM)"
+          value={settings?.heroVideo || ''}
+          onChange={(url) => handleChange({ target: { name: 'heroVideo', value: url } })}
+          accept="video/mp4,video/webm"
+          uploadHint="video"
+          maxSizeMB={50}
           disabled={loading}
         />
       </Section>
@@ -172,6 +184,39 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
           value={settings?.keywords || ''}
           onChange={handleChange}
           placeholder="dehydrated onion, dehydrated garlic, dehydrated vegetables, agricultural products"
+          disabled={loading}
+        />
+      </Section>
+
+      {/* Media */}
+      <Section title="Media" description="Company logos and social sharing images.">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FileUploadField
+            label="Company Logo"
+            value={settings?.companyLogo || ''}
+            onChange={(url) => handleChange({ target: { name: 'companyLogo', value: url } })}
+            accept="image/*"
+            uploadHint="image"
+            maxSizeMB={5}
+            disabled={loading}
+          />
+          <FileUploadField
+            label="Footer Logo"
+            value={settings?.footerLogo || ''}
+            onChange={(url) => handleChange({ target: { name: 'footerLogo', value: url } })}
+            accept="image/*"
+            uploadHint="image"
+            maxSizeMB={5}
+            disabled={loading}
+          />
+        </div>
+        <FileUploadField
+          label="OG Image (1200×630 for social sharing)"
+          value={settings?.ogImage || ''}
+          onChange={(url) => handleChange({ target: { name: 'ogImage', value: url } })}
+          accept="image/*"
+          uploadHint="image"
+          maxSizeMB={5}
           disabled={loading}
         />
       </Section>
@@ -218,7 +263,7 @@ export default function SettingsForm({ settings, onSubmit, loading }) {
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-6 py-2.5 bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {loading ? 'Saving...' : 'Save Changes'}
         </button>

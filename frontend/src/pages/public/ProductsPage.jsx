@@ -6,7 +6,7 @@ import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import SEOHead from '../../components/shared/SEOHead';
 import ProductGrid from '../../components/shared/ProductGrid';
 import Card from '../../components/ui/Card';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 import { productsService } from '../../services/products.service';
 
 // Map URL-friendly slugs to actual category names
@@ -55,7 +55,6 @@ const WHY_PRODUCTS = [
 // ─── ProductsPage ─────────────────────────────────────────────
 
 export default function ProductsPage() {
-  usePageTitle('Products');
   const [searchParams, setSearchParams] = useSearchParams();
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);

@@ -6,7 +6,7 @@ import ProductCard from '../../components/shared/ProductCard';
 import Card from '../../components/ui/Card';
 import Table from '../../components/ui/Table';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 import { productsService } from '../../services/products.service';
 import { generateWhatsAppUrl } from '../../utils/helpers';
 
@@ -29,8 +29,6 @@ export default function ProductDetailPage() {
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-
-  usePageTitle(product ? product.name : 'Product');
 
   useEffect(() => {
     let cancelled = false;

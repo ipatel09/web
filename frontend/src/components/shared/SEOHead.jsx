@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 const SITE_URL = 'https://mkginternationalinc.com';
 const DEFAULT_TITLE = 'MKG International Inc. | Premium Dehydrated Onion & Garlic Exporter';
 const DEFAULT_DESC = 'Reliable export partner from India supplying dehydrated onion and garlic products worldwide. HACCP & ISO 22000 certified.';
+// TODO: Replace og-image.jpg with a real branded 1200×630 image before deployment.
 const DEFAULT_OG_IMAGE = '/og-image.jpg';
 
 /**

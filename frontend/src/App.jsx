@@ -1,6 +1,7 @@
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './contexts/AuthContext';
 import { SiteSettingsProvider } from './contexts/SiteSettingsContext';
+import ErrorBoundary from './components/shared/ErrorBoundary';
 import AppRouter from './routes/public';
 
 export default function App() {
@@ -8,7 +9,9 @@ export default function App() {
     <HelmetProvider>
       <AuthProvider>
         <SiteSettingsProvider>
-          <AppRouter />
+          <ErrorBoundary>
+            <AppRouter />
+          </ErrorBoundary>
         </SiteSettingsProvider>
       </AuthProvider>
     </HelmetProvider>

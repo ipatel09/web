@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import Navbar from '../components/shared/Navbar';
 import Footer from '../components/shared/Footer';
 import FloatingCTA from '../components/shared/FloatingCta';
@@ -32,13 +32,10 @@ const organizationSchema = {
 };
 
 export default function PublicLayout() {
-  const { pathname } = useLocation();
 
   return (
     <div className="min-h-screen flex flex-col">
       <SEOHead
-        title=""
-        path={pathname}
         jsonLd={[organizationSchema]}
       />
       <ScrollToTop />

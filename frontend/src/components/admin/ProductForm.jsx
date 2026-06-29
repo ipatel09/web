@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ImageUploader from './ImageUploader';
 
 const emptyForm = {
   name: '',
@@ -29,8 +30,6 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
   const [newApplication, setNewApplication] = useState('');
   const [newSpecKey, setNewSpecKey] = useState('');
   const [newSpecValue, setNewSpecValue] = useState('');
-  const [imagesInput, setImagesInput] = useState('');
-
   // Populate form when editing
   useEffect(() => {
     if (product) {
@@ -49,10 +48,8 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
         metaTitle: product.metaTitle || '',
         metaDescription: product.metaDescription || '',
       });
-      setImagesInput((product.images || []).join(', '));
     } else {
       setForm(emptyForm);
-      setImagesInput('');
       setNewApplication('');
       setNewSpecKey('');
       setNewSpecValue('');
@@ -101,23 +98,9 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
     updateField('specifications', updated);
   };
 
-  // Images
-  const handleImagesBlur = () => {
-    const paths = imagesInput
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    updateField('images', paths);
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Parse images before submit
-    const paths = imagesInput
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-    onSubmit({ ...form, images: paths });
+    onSubmit({ ...form });
   };
 
   return (
@@ -132,7 +115,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               type="text"
               value={form.name}
               onChange={(e) => handleNameChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
               required
             />
           </div>
@@ -142,7 +125,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               type="text"
               value={form.slug}
               onChange={(e) => updateField('slug', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
               required
             />
           </div>
@@ -153,7 +136,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               value={form.category}
               onChange={(e) => updateField('category', e.target.value)}
               placeholder="e.g. Spices, Herbs, Seeds"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
               required
             />
           </div>
@@ -164,7 +147,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               value={form.packaging}
               onChange={(e) => updateField('packaging', e.target.value)}
               placeholder="e.g. 25kg PP Bag"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
             />
           </div>
         </div>
@@ -175,7 +158,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
             value={form.shortDescription}
             onChange={(e) => updateField('shortDescription', e.target.value)}
             rows={2}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
           />
         </div>
 
@@ -185,7 +168,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
             value={form.description}
             onChange={(e) => updateField('description', e.target.value)}
             rows={4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
           />
         </div>
       </div>
@@ -200,7 +183,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
             onChange={(e) => setNewApplication(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApplication())}
             placeholder="Add application..."
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
           />
           <button
             type="button"
@@ -215,13 +198,13 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
             {form.applications.map((app, i) => (
               <span
                 key={i}
-                className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-700 text-sm rounded-full"
+                className="inline-flex items-center gap-1 px-3 py-1 bg-green-50 text-green-700 text-sm rounded-full"
               >
                 {app}
                 <button
                   type="button"
                   onClick={() => removeApplication(i)}
-                  className="text-blue-400 hover:text-blue-600"
+                  className="text-green-400 hover:text-green-600"
                 >
                   &times;
                 </button>
@@ -242,14 +225,14 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
             value={newSpecKey}
             onChange={(e) => setNewSpecKey(e.target.value)}
             placeholder="Key (e.g. Moisture)"
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
           />
           <input
             type="text"
             value={newSpecValue}
             onChange={(e) => setNewSpecValue(e.target.value)}
             placeholder="Value (e.g. Max 6%)"
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
           />
           <button
             type="button"
@@ -282,31 +265,16 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
         )}
       </div>
 
-      {/* Images */}
+      {/* Images — Uploader */}
       <div className="bg-white rounded-lg p-6 border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Images</h3>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Image Paths (comma-separated)
-          </label>
-          <input
-            type="text"
-            value={imagesInput}
-            onChange={(e) => setImagesInput(e.target.value)}
-            onBlur={handleImagesBlur}
-            placeholder="/products/img1.jpg, /products/img2.jpg"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
-          />
-          {form.images.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-2">
-              {form.images.map((img, i) => (
-                <span key={i} className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                  {img}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Product Images</h3>
+        <p className="text-sm text-gray-500 mb-3">Upload product images. Drag to reorder. Max 5 MB each.</p>
+        <ImageUploader
+          images={form.images}
+          onChange={(newImages) => updateField('images', newImages)}
+          maxFiles={10}
+          uploadUrl="/admin/upload/product-images"
+        />
       </div>
 
       {/* Status Toggles */}
@@ -318,7 +286,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               type="checkbox"
               checked={form.active}
               onChange={(e) => updateField('active', e.target.checked)}
-              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="rounded border-gray-300 text-green-700 focus:ring-green-500"
             />
             <span className="text-sm text-gray-700">Active</span>
           </label>
@@ -327,7 +295,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               type="checkbox"
               checked={form.featured}
               onChange={(e) => updateField('featured', e.target.checked)}
-              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              className="rounded border-gray-300 text-green-700 focus:ring-green-500"
             />
             <span className="text-sm text-gray-700">Featured</span>
           </label>
@@ -344,7 +312,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               type="text"
               value={form.metaTitle}
               onChange={(e) => updateField('metaTitle', e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
             />
           </div>
           <div>
@@ -353,7 +321,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
               value={form.metaDescription}
               onChange={(e) => updateField('metaDescription', e.target.value)}
               rows={2}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500"
             />
           </div>
         </div>
@@ -371,7 +339,7 @@ export default function ProductForm({ product, onSubmit, loading, onCancel }) {
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-6 py-2 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? 'Saving...' : isEditing ? 'Update Product' : 'Create Product'}
         </button>

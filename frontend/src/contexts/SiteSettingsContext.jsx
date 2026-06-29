@@ -2,18 +2,18 @@ import { createContext, useState, useEffect } from 'react';
 import { settingsService } from '../services/settings.service';
 
 const MOCK_SETTINGS = {
-  companyName: 'Exporter Company',
-  address: '123 Trade Street, Business District',
-  phone: '+91 9999999999',
-  email: 'info@example.com',
-  whatsapp: '+919999999999',
+  companyName: 'MKG International Inc.',
+  address: 'Mahuva, Gujarat, India',
+  phone: '+91 9427748736',
+  email: 'info@mkginternationalinc.com',
+  whatsapp: '+919427748736',
   heroTitle: 'Premium Agricultural Exports Worldwide',
   heroSubtitle: 'Supplying premium dehydrated onion and garlic products to global markets.',
   heroImage: '',
-  siteTitle: 'Exporter Company — Premium Agricultural Exports',
+  siteTitle: 'MKG International Inc. — Premium Agricultural Exports',
   metaDescription: 'Premium exporter of dehydrated onion and garlic products.',
   keywords: 'dehydrated onion, dehydrated garlic, spice export, agricultural products',
-  footerText: '© 2026 Exporter Company. All rights reserved.',
+  footerText: '© 2026 MKG International Inc. All rights reserved.',
 };
 
 export const SiteSettingsContext = createContext(null);

@@ -2,6 +2,11 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 import rateLimiter from './middleware/rateLimiter.middleware.js';
 import errorHandler from './middleware/error.middleware.js';
 import { getDbStatus } from './utils/dbStatus.js';
@@ -21,6 +26,7 @@ import authRoutes from './routes/auth.routes.js';
 import productRoutes from './routes/products.routes.js';
 import inquiryRoutes from './routes/inquiries.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
 import {
   getAllProducts,
   getProductById,
@@ -42,12 +48,15 @@ import {
 const app = express();
 
 // Middleware
-app.use(helmet());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
 app.use(rateLimiter);
+
+// Serve uploaded files statically (with backward compatibility for /products/* paths)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Public routes
 app.use('/api/v1/auth', authRoutes);
@@ -71,6 +80,9 @@ app.patch('/api/v1/admin/inquiries/:id/notes', auth, validate(updateNotesSchema)
 // Admin routes — settings
 app.get('/api/v1/admin/settings', auth, getSettings);
 app.put('/api/v1/admin/settings', auth, validate(updateSettingsSchema), updateSettings);
+
+// Upload routes (auth protected)
+app.use('/api/v1/admin/upload', uploadRoutes);
 
 // Health check
 app.get('/api/v1/health', (req, res) => {

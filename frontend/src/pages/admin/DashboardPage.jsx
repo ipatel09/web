@@ -3,7 +3,7 @@ import { productsService } from '../../services/products.service';
 import { inquiriesService } from '../../services/inquiries.service';
 import StatCard from '../../components/admin/StatCard';
 import RecentInquiriesTable from '../../components/admin/RecentInquiriesTable';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 
 // ─── Constants ──────────────────────────────────────────────
 
@@ -12,7 +12,6 @@ const STATUS_LABELS = ['new', 'contacted', 'quoted', 'closed'];
 // ─── Component ──────────────────────────────────────────────
 
 export default function DashboardPage() {
-  usePageTitle('Dashboard', 'Admin');
   const [products, setProducts] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +70,7 @@ export default function DashboardPage() {
       {loading && (
         <div className="bg-white rounded-lg border border-gray-200 p-12">
           <div className="flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
             <p className="mt-3 text-sm text-gray-500">Loading dashboard...</p>
           </div>
         </div>
@@ -84,7 +83,7 @@ export default function DashboardPage() {
             <p className="text-sm text-red-600 mb-3">{error}</p>
             <button
               onClick={fetchData}
-              className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+              className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100"
             >
               Try Again
             </button>

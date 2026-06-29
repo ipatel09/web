@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useInquiries } from '../../hooks/useInquiries';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 import { inquiriesService } from '../../services/inquiries.service';
 import Modal from '../../components/ui/Modal';
 import Badge from '../../components/ui/Badge';
@@ -55,7 +55,6 @@ function formatDateShort(dateStr) {
 // ─── Component ──────────────────────────────────────────────
 
 export default function InquiriesPage() {
-  usePageTitle('Inquiries', 'Admin');
   const { inquiries, loading, error, refetch } = useInquiries();
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -174,7 +173,7 @@ export default function InquiriesPage() {
       {loading && (
         <div className="bg-white rounded-lg border border-gray-200 p-12">
           <div className="flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
             <p className="mt-3 text-sm text-gray-500">Loading inquiries...</p>
           </div>
         </div>
@@ -187,7 +186,7 @@ export default function InquiriesPage() {
             <p className="text-sm text-red-600 mb-3">{error}</p>
             <button
               onClick={refetch}
-              className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+              className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100"
             >
               Try Again
             </button>
@@ -267,7 +266,7 @@ export default function InquiriesPage() {
                       {inquiry.product || '-'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      <a href={`mailto:${inquiry.email}`} className="text-blue-600 hover:text-blue-800">
+                      <a href={`mailto:${inquiry.email}`} className="text-green-700 hover:text-green-800">
                         {inquiry.email}
                       </a>
                     </td>
@@ -282,7 +281,7 @@ export default function InquiriesPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => openDetail(inquiry)}
-                        className="text-blue-600 hover:text-blue-800"
+                        className="text-green-700 hover:text-green-800"
                       >
                         View
                       </button>
@@ -321,7 +320,7 @@ export default function InquiriesPage() {
           {/* Loading Detail */}
           {detailLoading && (
             <div className="py-12 flex flex-col items-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
               <p className="mt-3 text-sm text-gray-500">Loading details...</p>
             </div>
           )}
@@ -335,7 +334,7 @@ export default function InquiriesPage() {
               <div className="flex justify-end mt-4">
                 <button
                   onClick={() => openDetail(inquiry)}
-                  className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+                  className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100"
                 >
                   Retry
                 </button>
@@ -384,7 +383,7 @@ export default function InquiriesPage() {
                     value={inquiry.status}
                     onChange={handleStatusChange}
                     disabled={statusUpdating}
-                    className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {STATUS_OPTIONS.map((status) => (
                       <option key={status} value={status}>
@@ -393,7 +392,7 @@ export default function InquiriesPage() {
                     ))}
                   </select>
                   {statusUpdating && (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600" />
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-green-700" />
                   )}
                 </div>
               </Section>
@@ -406,7 +405,7 @@ export default function InquiriesPage() {
                   disabled={notesSaving}
                   rows={4}
                   placeholder="Add internal notes about this inquiry..."
-                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 resize-y"
+                  className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-700 disabled:opacity-50 resize-y"
                 />
                 <div className="flex items-center justify-between mt-2">
                   <p className="text-xs text-gray-400">
@@ -415,7 +414,7 @@ export default function InquiriesPage() {
                   <button
                     onClick={handleNotesSave}
                     disabled={!notesDirty || notesSaving}
-                    className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="px-4 py-1.5 text-sm font-medium text-white bg-green-700 rounded-lg hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
                     {notesSaving ? 'Saving...' : 'Save Notes'}
                   </button>
@@ -461,7 +460,7 @@ export default function InquiriesPage() {
         <span className="text-sm text-gray-500 w-28 shrink-0">{label}</span>
         <span className="text-sm text-gray-900">
           {href ? (
-            <a href={href} className="text-blue-600 hover:text-blue-800">{value || '-'}</a>
+            <a href={href} className="text-green-700 hover:text-green-800">{value || '-'}</a>
           ) : (
             value || '-'
           )}

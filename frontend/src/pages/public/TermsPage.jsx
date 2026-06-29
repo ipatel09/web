@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Breadcrumbs from '../../components/shared/Breadcrumbs';
 import SEOHead from '../../components/shared/SEOHead';
 import Card from '../../components/ui/Card';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 
 // ─── Terms & Conditions Sections ─────────────────────────────
 // Structured for future migration to SiteSettings API:
@@ -91,7 +91,7 @@ const TERMS_SECTIONS = [
     title: '9. Contact Information',
     content: [
       'If you have any questions about these Terms & Conditions, please contact us through the following channels:',
-      'Email: info@exportercompany.com\nPhone: +31 10 555 0199\nAddress: 123 Trade Street, Business District, Rotterdam, Netherlands',
+      'Email: info@mkginternationalinc.com\nPhone: +91 9427748736\nAddress: Mahuva, Gujarat, India',
       'We aim to respond to all inquiries within 24 business hours. For urgent matters related to existing orders, please contact your assigned account manager directly.',
     ],
   },
@@ -100,7 +100,6 @@ const TERMS_SECTIONS = [
 // ─── TermsPage ───────────────────────────────────────────────
 
 export default function TermsPage() {
-  usePageTitle('Terms & Conditions');
   return (
     <div>
       <SEOHead

@@ -7,7 +7,7 @@ import ProductGrid from '../../components/shared/ProductGrid';
 import GlobalReachMap from '../../components/shared/GlobalReachMap';
 import Card from '../../components/ui/Card';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 import { productsService } from '../../services/products.service';
 import { generateWhatsAppUrl } from '../../utils/helpers';
 
@@ -438,8 +438,6 @@ const faqSchema = {
 
 export default function HomePage() {
   const { settings } = useSiteSettings();
-  usePageTitle('MKG International Inc.', 'Exporter');
-
   const homeJsonLd = [faqSchema];
   const whatsapp = settings?.whatsapp || '+911234567890';
 
@@ -1094,13 +1092,13 @@ export default function HomePage() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-50px' }}
-            className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 max-w-6xl mx-auto"
+            className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4 max-w-6xl mx-auto"
           >
             {TRUST_METRICS.map((m) => (
               <motion.div
                 key={m.label}
                 variants={metricItemVariants}
-                className="group bg-white rounded-xl border border-gray-200 shadow-sm p-5 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative"
+                className="group bg-white rounded-xl border border-gray-200 shadow-sm px-4 py-5 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative min-w-0"
               >
                 {/* Gold Accent Line */}
                 <div className="absolute top-0 left-0 w-full h-0.5 bg-amber-400/40 rounded-t-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -1111,7 +1109,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Value */}
-                <div className="text-2xl sm:text-3xl font-bold text-gray-900">
+                <div className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight break-words">
                   {m.countUp ? (
                     <CountUp target={m.value} suffix={m.suffix} />
                   ) : (

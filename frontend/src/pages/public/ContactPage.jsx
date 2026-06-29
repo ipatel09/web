@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { inquiriesService } from '../../services/inquiries.service';
 import { productsService } from '../../services/products.service';
@@ -9,17 +9,16 @@ import Input from '../../components/ui/Input';
 import Textarea from '../../components/ui/Textarea';
 import Select from '../../components/ui/Select';
 import { useSiteSettings } from '../../hooks/useSiteSettings';
-import { usePageTitle } from '../../hooks/usePageTitle';
 import fallbackProducts from '../../data/products';
 import { generateWhatsAppUrl } from '../../utils/helpers';
 
 // ─── Mock Contact Info (Fallback) ────────────────────────────
 
 const MOCK_CONTACT_INFO = {
-  address: '123 Trade Street, Business District, Rotterdam, Netherlands',
-  phone: '+31 10 555 0199',
-  email: 'info@exportercompany.com',
-  whatsapp: '+31105550199',
+  address: 'Mahuva, Gujarat, India',
+  phone: '+91 9427748736',
+  email: 'info@mkginternationalinc.com',
+  whatsapp: '+919427748736',
 };
 
 // ─── Why Contact Us ──────────────────────────────────────────
@@ -121,8 +120,6 @@ const DEFAULT_MESSAGES = {
 export default function ContactPage() {
   const { settings } = useSiteSettings();
   const [searchParams] = useSearchParams();
-  usePageTitle('Contact Us');
-
   // Contact info from settings or fallback
   const contact = {
     address: settings?.address || MOCK_CONTACT_INFO.address,
@@ -178,12 +175,21 @@ export default function ContactPage() {
   const productOptions = [...(apiProducts.length > 0 ? apiProducts : fallbackProducts)]
     .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
-  // Auto-fill default message based on request type
+  // Track the last auto-filled message to avoid overwriting user edits
+  const lastDefaultMessage = useRef(DEFAULT_MESSAGES[initialRequestType]);
+
+  // Auto-fill default message based on request type — only if user hasn't customized it
   useEffect(() => {
-    setFormData((prev) => ({
-      ...prev,
-      message: DEFAULT_MESSAGES[prev.requestType] || prev.message,
-    }));
+    const newDefault = DEFAULT_MESSAGES[formData.requestType];
+    setFormData((prev) => {
+      const currentMessage = prev.message;
+      // Only auto-fill if message is empty or still equals the previous default
+      if (!currentMessage.trim() || currentMessage === lastDefaultMessage.current) {
+        lastDefaultMessage.current = newDefault;
+        return { ...prev, message: newDefault || prev.message };
+      }
+      return prev;
+    });
   }, [formData.requestType]);
 
   // Pre-fill product name from URL query param
@@ -484,7 +490,9 @@ export default function ContactPage() {
                       type="text"
                       value={formData.contactName}
                       onChange={handleChange}
-                      placeholder="Your full name"
+                                      placeholder="Your full name"
+                      autoComplete="name"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                         errors.contactName ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -505,7 +513,9 @@ export default function ContactPage() {
                       type="text"
                       value={formData.companyName}
                       onChange={handleChange}
-                      placeholder="Your company name"
+                                      placeholder="Your company name"
+                      autoComplete="organization"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                         errors.companyName ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -526,7 +536,9 @@ export default function ContactPage() {
                       type="text"
                       value={formData.country}
                       onChange={handleChange}
-                      placeholder="Your country"
+                                      placeholder="Your country"
+                      autoComplete="country-name"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                         errors.country ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -547,7 +559,9 @@ export default function ContactPage() {
                       type="email"
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="your@email.com"
+                                      placeholder="your@email.com"
+                      autoComplete="email"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                         errors.email ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -568,7 +582,9 @@ export default function ContactPage() {
                       type="tel"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="+1 555 123 4567"
+                                      placeholder="+1 555 123 4567"
+                      autoComplete="tel"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 ${
                         errors.phone ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -705,6 +721,8 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="Tell us about your requirements — product specifications, destination port, packaging preferences, etc."
+                      autoComplete="off"
+                      aria-required="true"
                       className={`w-full px-4 py-2.5 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 resize-y ${
                         errors.message ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-white'
                       }`}
@@ -775,35 +793,7 @@ export default function ContactPage() {
               </form>
             </div>
 
-            {/* Map Side — replaced by dedicated map section above */}
-            <div className="lg:w-2/5 mt-10 lg:mt-0">
-              <div className="sticky top-24">
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-3">Quick Contact</h3>
-                  <div className="space-y-3 text-sm text-gray-600">
-                    <p className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                      <a href={`mailto:${contact.email}`} className="hover:text-green-700 transition-colors">{contact.email}</a>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                      </svg>
-                      <a href={`tel:${contact.phone}`} className="hover:text-green-700 transition-colors">{contact.phone}</a>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <svg className="w-4 h-4 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347" />
-                      </svg>
-                      <a href={generateWhatsAppUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="hover:text-green-700 transition-colors">Chat on WhatsApp</a>
-                    </p>
-                  </div>
-                  <p className="mt-4 text-xs text-gray-400">Typical response: within 24 hours</p>
-                </div>
-              </div>
-            </div>
+
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../hooks/useProducts';
-import { usePageTitle } from '../../hooks/usePageTitle';
+
 import { productsService } from '../../services/products.service';
 import ProductForm from '../../components/admin/ProductForm';
 import Modal from '../../components/ui/Modal';
@@ -24,8 +24,6 @@ export default function AdminProductsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading: listLoading, error: listError, refetch } = useProducts();
-  usePageTitle('Products', 'Admin');
-
   const [pageMode, setPageMode] = useState('list'); // 'list' | 'create' | 'edit'
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
@@ -135,7 +133,7 @@ export default function AdminProductsPage() {
         </div>
         <button
           onClick={() => navigate('/admin/products/new')}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+          className="px-4 py-2 bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors"
         >
           + Add Product
         </button>
@@ -152,7 +150,7 @@ export default function AdminProductsPage() {
       {listLoading && (
         <div className="bg-white rounded-lg border border-gray-200 p-12">
           <div className="flex flex-col items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
             <p className="mt-3 text-sm text-gray-500">Loading products...</p>
           </div>
         </div>
@@ -165,7 +163,7 @@ export default function AdminProductsPage() {
             <p className="text-sm text-red-600 mb-3">{listError}</p>
             <button
               onClick={refetch}
-              className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+              className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100"
             >
               Try Again
             </button>
@@ -186,7 +184,7 @@ export default function AdminProductsPage() {
             <p className="text-sm text-gray-500 mb-4">Get started by adding your first product.</p>
             <button
               onClick={() => navigate('/admin/products/new')}
-              className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700"
+              className="px-4 py-2 bg-green-700 text-white text-sm font-medium rounded-lg hover:bg-green-600"
             >
               + Add Product
             </button>
@@ -247,7 +245,7 @@ export default function AdminProductsPage() {
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => navigate(`/admin/products/${product._id}`)}
-                        className="text-blue-600 hover:text-blue-800 mr-4"
+                        className="text-green-700 hover:text-green-800 mr-4"
                       >
                         Edit
                       </button>
@@ -305,7 +303,7 @@ export default function AdminProductsPage() {
         <div className="mb-6">
           <button
             onClick={() => navigate('/admin/products')}
-            className="text-sm text-blue-600 hover:text-blue-800 mb-2 inline-block"
+            className="text-sm text-green-700 hover:text-green-800 mb-2 inline-block"
           >
             &larr; Back to Products
           </button>
@@ -321,7 +319,7 @@ export default function AdminProductsPage() {
         {isEdit && formLoading && !selectedProduct && (
           <div className="bg-white rounded-lg border border-gray-200 p-12">
             <div className="flex flex-col items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-700" />
               <p className="mt-3 text-sm text-gray-500">Loading product...</p>
             </div>
           </div>
@@ -334,7 +332,7 @@ export default function AdminProductsPage() {
               <p className="text-sm text-red-600 mb-3">{formError}</p>
               <button
                 onClick={() => loadProduct(id)}
-                className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100"
+                className="px-4 py-2 text-sm font-medium text-green-700 bg-green-50 rounded-lg hover:bg-green-100"
               >
                 Try Again
               </button>

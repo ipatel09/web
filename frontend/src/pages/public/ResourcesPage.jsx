@@ -2,46 +2,55 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import SEOHead from '../../components/shared/SEOHead';
-import { usePageTitle } from '../../hooks/usePageTitle';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 
-// ─── Download Data ────────────────────────────────────────────
+// ─── Default static file paths (fallback if no uploaded version exists) ─
+
+const DEFAULT_RESOURCES = {
+  resourceCompanyProfile: '/resources/company-profile.pdf',
+  resourceProductSpecifications: '/resources/product-specifications.pdf',
+  resourcePackagingInformation: '/resources/packaging-information.pdf',
+  resourceSampleCoa: '/resources/sample-coa.pdf',
+  resourceQualityGuide: '/resources/quality-guide.pdf',
+  resourceExportGuide: '/resources/export-guide.pdf',
+};
 
 const DOWNLOADS = [
   {
     title: 'Company Profile',
     icon: 'building',
     description: 'Overview of MKG International and export capabilities.',
-    file: '/resources/company-profile.pdf',
+    settingsKey: 'resourceCompanyProfile',
   },
   {
     title: 'Product Specifications',
     icon: 'spreadsheet',
     description: 'Technical specifications for dehydrated onion and garlic products.',
-    file: '/resources/product-specifications.pdf',
+    settingsKey: 'resourceProductSpecifications',
   },
   {
     title: 'Packaging Information',
     icon: 'package',
     description: 'Standard export packaging and customization options.',
-    file: '/resources/packaging-information.pdf',
+    settingsKey: 'resourcePackagingInformation',
   },
   {
     title: 'Sample COA',
     icon: 'badge',
     description: 'Example Certificate of Analysis document.',
-    file: '/resources/sample-coa.pdf',
+    settingsKey: 'resourceSampleCoa',
   },
   {
     title: 'Quality & Documentation Guide',
     icon: 'shield-check',
     description: 'Information about quality procedures and documentation support.',
-    file: '/resources/quality-guide.pdf',
+    settingsKey: 'resourceQualityGuide',
   },
   {
     title: 'Export Documentation Guide',
     icon: 'archive',
     description: 'Invoices, packing lists, COA, origin certificates, and shipping paperwork.',
-    file: '/resources/export-guide.pdf',
+    settingsKey: 'resourceExportGuide',
   },
 ];
 
@@ -107,10 +116,12 @@ const itemVariants = {
 // ─── Page Component ───────────────────────────────────────────
 
 export default function ResourcesPage() {
-  usePageTitle('Resources & Downloads');
-
+  const { settings } = useSiteSettings();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
+
+  // Use uploaded resource URL from settings if available, otherwise fall back to static file
+  const getResourceFile = (settingsKey) => settings?.[settingsKey] || DEFAULT_RESOURCES[settingsKey];
 
   return (
     <div>
@@ -162,7 +173,7 @@ export default function ResourcesPage() {
 
                 {/* Download Button */}
                 <a
-                  href={item.file}
+                  href={getResourceFile(item.settingsKey)}
                   download
                   className="inline-flex items-center justify-center gap-2 w-full bg-green-50 hover:bg-green-100 text-green-700 font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors border border-green-200 hover:border-green-300 mt-auto"
                   aria-label={`Download ${item.title}`}
